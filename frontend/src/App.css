@@ -828,3 +828,47 @@ textarea { resize: vertical; font-size: 12.5px; line-height: 1.6; }
 .tour-body { margin: 0; color: var(--text-2); line-height: 1.5; }
 .tour-actions { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
 @media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } }
+
+/* ---------- Insights: tabs, hidden risks, tests, business impact ---------- */
+.panel-tabs { width: 100%; display: flex; margin-bottom: 12px; }
+.panel-tabs .seg-btn { flex: 1; white-space: nowrap; }
+.tab-warn:not(.seg-on) { color: var(--uncertain-text); }
+.hidden-lead { margin: 0 0 10px; line-height: 1.5; }
+.hidden-link { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hidden-why { margin-top: 4px; }
+.hidden-risks .step-ids, .tests-note { margin-left: 0; }
+.hidden-risks .step-ids { margin-top: 6px; }
+.hidden-ok { margin: 0; line-height: 1.5; }
+.hidden-ok > span:first-child { color: var(--safe); font-weight: 700; margin-right: 4px; }
+.tests-note { margin-top: 8px; }
+.tests { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+.tests li::marker { color: var(--accent); }
+.tag-warn { background: var(--uncertain-soft); color: var(--uncertain-text); }
+.biz {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 8px;
+  background: var(--surface-2); border-left: 3px solid var(--text-3);
+}
+.biz-high { border-left-color: var(--high); }
+.biz-degraded { border-left-color: var(--degraded); }
+.biz-uncertain { border-left-color: var(--uncertain); }
+.biz-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); display: flex; gap: 6px; align-items: center; }
+.biz-t0 { text-transform: none; letter-spacing: 0; background: var(--text); color: var(--bg); padding: 0 6px; border-radius: 4px; font-size: 10.5px; }
+.biz-text { font-size: 14px; line-height: 1.45; }
+.mini-main { display: flex; flex-direction: column; min-width: 0; }
+.mini-biz { font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cell-biz { font-size: 11.5px; color: var(--text-3); margin-top: 2px; white-space: nowrap; max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Batch collisions ---------- */
+.collisions { display: flex; flex-direction: column; gap: 10px; }
+.collisions-head p { margin: 2px 0 0; }
+.collision-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 8px; }
+.collision { border: 1px solid var(--border); border-left: 3px solid var(--uncertain); border-radius: 8px; padding: 10px 12px; }
+.collision.sev-high { border-left-color: var(--high); }
+.collision.sev-degraded { border-left-color: var(--degraded); }
+.collision-title { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.collision-pair code { font-weight: 700; }
+.collision-ids { margin: 8px 0 0; }
+.chip-risk-high { border-color: color-mix(in srgb, var(--high) 50%, var(--border)); }
+.chip-risk-degraded { border-color: color-mix(in srgb, var(--degraded) 50%, var(--border)); }
+.chip-risk-uncertain { border-color: color-mix(in srgb, var(--uncertain) 50%, var(--border)); }
+.collision-ids .id-chip { cursor: default; font-family: var(--font-sans); }
