@@ -243,7 +243,7 @@ export function analyzeChange(model, change) {
       component_id: e.consumer_id,
       edge_id: e.edge_id,
       contract_type: e.contract_type,
-      reason: `Depends on ${rootId} only via ${e.contract_type}; a ${change.change_type} change breaks ${scope} contracts only (R2).`,
+      reason: `Depends on ${rootId} only via ${e.contract_type}; this ${change.change_type} change breaks ${scope} contracts only (R2).`,
     }));
 
   const cycles = findCycles(model, new Set([rootId, ...chosen.keys()]), rootId, scope);
