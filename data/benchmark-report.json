@@ -1,0 +1,2534 @@
+{
+  "buildMs": 1.5517319999999977,
+  "changes": 36,
+  "passed": 36,
+  "passRate": 100,
+  "checks": {
+    "total": 360,
+    "passed": 360
+  },
+  "avgMs": 0.24,
+  "maxMs": 6.36,
+  "rows": [
+    {
+      "change_id": "CH001",
+      "component_id": "S036",
+      "change_type": "Unavailable",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 1,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 1,
+        "Uncertain": 0
+      },
+      "direct": 1,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "Medium",
+      "oraclePaths": 1,
+      "ms": 0.92
+    },
+    {
+      "change_id": "CH002",
+      "component_id": "S033",
+      "change_type": "API incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.04
+    },
+    {
+      "change_id": "CH003",
+      "component_id": "S002",
+      "change_type": "Event incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 1,
+      "byRisk": {
+        "High": 1,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 1,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "High",
+      "oraclePaths": 1,
+      "ms": 0.19
+    },
+    {
+      "change_id": "CH004",
+      "component_id": "S023",
+      "change_type": "Auth incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.07
+    },
+    {
+      "change_id": "CH005",
+      "component_id": "S057",
+      "change_type": "Auth incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.03
+    },
+    {
+      "change_id": "CH006",
+      "component_id": "S009",
+      "change_type": "Event incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.11
+    },
+    {
+      "change_id": "CH007",
+      "component_id": "S002",
+      "change_type": "Schema incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 1,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 1,
+        "Uncertain": 0
+      },
+      "direct": 1,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "Medium",
+      "oraclePaths": 1,
+      "ms": 0.08
+    },
+    {
+      "change_id": "CH008",
+      "component_id": "S001",
+      "change_type": "Event incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.02
+    },
+    {
+      "change_id": "CH009",
+      "component_id": "S006",
+      "change_type": "Event incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 20,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 15,
+        "Uncertain": 5
+      },
+      "direct": 1,
+      "indirect": 19,
+      "cycles": 1,
+      "overallRisk": "Medium",
+      "oraclePaths": 28,
+      "ms": 6.36
+    },
+    {
+      "change_id": "CH010",
+      "component_id": "S040",
+      "change_type": "Event incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 5,
+      "byRisk": {
+        "High": 1,
+        "Degraded": 0,
+        "Uncertain": 4
+      },
+      "direct": 3,
+      "indirect": 2,
+      "cycles": 1,
+      "overallRisk": "High",
+      "oraclePaths": 6,
+      "ms": 0.1
+    },
+    {
+      "change_id": "CH011",
+      "component_id": "S026",
+      "change_type": "Event incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 9,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 5,
+        "Uncertain": 4
+      },
+      "direct": 2,
+      "indirect": 7,
+      "cycles": 0,
+      "overallRisk": "Medium",
+      "oraclePaths": 9,
+      "ms": 0.1
+    },
+    {
+      "change_id": "CH012",
+      "component_id": "S011",
+      "change_type": "API incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.01
+    },
+    {
+      "change_id": "CH013",
+      "component_id": "S006",
+      "change_type": "Unavailable",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 22,
+      "byRisk": {
+        "High": 1,
+        "Degraded": 15,
+        "Uncertain": 6
+      },
+      "direct": 4,
+      "indirect": 18,
+      "cycles": 1,
+      "overallRisk": "High",
+      "oraclePaths": 31,
+      "ms": 0.25
+    },
+    {
+      "change_id": "CH014",
+      "component_id": "S056",
+      "change_type": "Event incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.07
+    },
+    {
+      "change_id": "CH015",
+      "component_id": "S029",
+      "change_type": "Unavailable",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.01
+    },
+    {
+      "change_id": "CH016",
+      "component_id": "S058",
+      "change_type": "Auth incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.01
+    },
+    {
+      "change_id": "CH017",
+      "component_id": "S044",
+      "change_type": "Schema incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.01
+    },
+    {
+      "change_id": "CH018",
+      "component_id": "S011",
+      "change_type": "Unavailable",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.01
+    },
+    {
+      "change_id": "CH019",
+      "component_id": "S026",
+      "change_type": "Auth incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.01
+    },
+    {
+      "change_id": "CH020",
+      "component_id": "S045",
+      "change_type": "Event incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 1,
+      "byRisk": {
+        "High": 1,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 1,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "High",
+      "oraclePaths": 1,
+      "ms": 0.03
+    },
+    {
+      "change_id": "CH021",
+      "component_id": "S040",
+      "change_type": "Schema incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.01
+    },
+    {
+      "change_id": "CH022",
+      "component_id": "S052",
+      "change_type": "API incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 1,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 1
+      },
+      "direct": 1,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "Low (uncertain)",
+      "oraclePaths": 1,
+      "ms": 0.02
+    },
+    {
+      "change_id": "CH023",
+      "component_id": "S042",
+      "change_type": "API incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.01
+    },
+    {
+      "change_id": "CH024",
+      "component_id": "S046",
+      "change_type": "Schema incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.01
+    },
+    {
+      "change_id": "CH025",
+      "component_id": "S034",
+      "change_type": "Event incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 1,
+      "byRisk": {
+        "High": 1,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 1,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "High",
+      "oraclePaths": 1,
+      "ms": 0.02
+    },
+    {
+      "change_id": "CH026",
+      "component_id": "S060",
+      "change_type": "API incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 1,
+      "byRisk": {
+        "High": 1,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 1,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "Critical",
+      "oraclePaths": 1,
+      "ms": 0.02
+    },
+    {
+      "change_id": "CH027",
+      "component_id": "S060",
+      "change_type": "Auth incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 4,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 4
+      },
+      "direct": 1,
+      "indirect": 3,
+      "cycles": 0,
+      "overallRisk": "Low (uncertain)",
+      "oraclePaths": 4,
+      "ms": 0.04
+    },
+    {
+      "change_id": "CH028",
+      "component_id": "S059",
+      "change_type": "Schema incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.01
+    },
+    {
+      "change_id": "CH029",
+      "component_id": "S039",
+      "change_type": "API incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.01
+    },
+    {
+      "change_id": "CH030",
+      "component_id": "S058",
+      "change_type": "Unavailable",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.01
+    },
+    {
+      "change_id": "CH031",
+      "component_id": "S024",
+      "change_type": "Auth incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 8,
+      "byRisk": {
+        "High": 3,
+        "Degraded": 0,
+        "Uncertain": 5
+      },
+      "direct": 2,
+      "indirect": 6,
+      "cycles": 0,
+      "overallRisk": "Critical",
+      "oraclePaths": 12,
+      "ms": 0.08
+    },
+    {
+      "change_id": "CH032",
+      "component_id": "S052",
+      "change_type": "Auth incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.01
+    },
+    {
+      "change_id": "CH033",
+      "component_id": "S024",
+      "change_type": "API incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.01
+    },
+    {
+      "change_id": "CH034",
+      "component_id": "S001",
+      "change_type": "Event incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.01
+    },
+    {
+      "change_id": "CH035",
+      "component_id": "S011",
+      "change_type": "Auth incompatible",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 0,
+      "byRisk": {
+        "High": 0,
+        "Degraded": 0,
+        "Uncertain": 0
+      },
+      "direct": 0,
+      "indirect": 0,
+      "cycles": 0,
+      "overallRisk": "None",
+      "oraclePaths": 0,
+      "ms": 0.01
+    },
+    {
+      "change_id": "CH036",
+      "component_id": "S034",
+      "change_type": "Unavailable",
+      "pass": true,
+      "checks": [
+        {
+          "name": "affected set matches oracle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk labels match oracle (R4/R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "direct vs indirect correct",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "root is High and not listed as affected (R5)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every path is real, simple, and its weakest link equals its label",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first hop honours contract scope (R2)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every affected component has a reason and mitigation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uncertain results say why",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "excluded consumers are truly unaffected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "finishes within 50 ms (cycles terminate)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "affected": 4,
+      "byRisk": {
+        "High": 3,
+        "Degraded": 1,
+        "Uncertain": 0
+      },
+      "direct": 3,
+      "indirect": 1,
+      "cycles": 1,
+      "overallRisk": "High",
+      "oraclePaths": 6,
+      "ms": 0.09
+    }
+  ]
+}
