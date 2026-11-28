@@ -123,7 +123,7 @@ export function BatchPage({ navigate }) {
                     <td colSpan={6} className="error">{r.error}</td>
                   ) : (
                     <>
-                      <td><OverallBadge value={r.result.summary.overallRisk} /></td>
+                      <td><OverallBadge value={r.result.summary.overallRisk} size="sm" /></td>
                       <td className="num">{r.result.summary.affectedCount}</td>
                       <td className="num text-high">{r.result.summary.byRisk.High}</td>
                       <td className="num text-degraded">{r.result.summary.byRisk.Degraded}</td>

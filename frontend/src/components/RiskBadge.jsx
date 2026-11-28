@@ -8,9 +8,9 @@ export function RiskBadge({ risk, size = 'md' }) {
   )
 }
 
-export function OverallBadge({ value }) {
+export function OverallBadge({ value, size = 'lg' }) {
   const cls = { Critical: 'high', High: 'high', Medium: 'degraded', 'Low (uncertain)': 'uncertain', None: 'safe' }[value] ?? 'safe'
-  return <span className={`badge badge-${cls} badge-lg`}>{value}</span>
+  return <span className={`badge badge-${cls} badge-${size}`}>{value}</span>
 }
 
 export function ConfidenceMeter({ value, label }) {

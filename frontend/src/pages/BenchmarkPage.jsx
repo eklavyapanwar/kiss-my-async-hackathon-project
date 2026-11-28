@@ -75,7 +75,7 @@ export function BenchmarkPage({ navigate }) {
                     <td><code>{r.change_id}</code></td>
                     <td><code>{r.component_id}</code> <span className="cell-name">{componentById.get(r.component_id)?.name}</span></td>
                     <td>{r.change_type}</td>
-                    <td><OverallBadge value={r.overallRisk} /></td>
+                    <td><OverallBadge value={r.overallRisk} size="sm" /></td>
                     <td className="num">{r.affected}</td>
                     <td className="num text-high">{r.byRisk.High}</td>
                     <td className="num text-degraded">{r.byRisk.Degraded}</td>
