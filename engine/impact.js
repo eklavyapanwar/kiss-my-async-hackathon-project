@@ -231,6 +231,7 @@ export function analyzeChange(model, change) {
 
   affected.sort((a, b) =>
     RISK_RANK[b.risk] - RISK_RANK[a.risk]
+    || (a.relation === 'direct' ? 0 : 1) - (b.relation === 'direct' ? 0 : 1)
     || (TIER_WEIGHT[b.criticality] ?? 0) - (TIER_WEIGHT[a.criticality] ?? 0)
     || a.hops - b.hops
     || a.component_id.localeCompare(b.component_id));

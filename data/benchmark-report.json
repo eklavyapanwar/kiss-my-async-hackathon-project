@@ -1,5 +1,5 @@
 {
-  "buildMs": 2.1457000000000015,
+  "buildMs": 1.5517319999999977,
   "changes": 36,
   "passed": 36,
   "passRate": 100,
@@ -7,8 +7,8 @@
     "total": 360,
     "passed": 360
   },
-  "avgMs": 0.29,
-  "maxMs": 7.61,
+  "avgMs": 0.24,
+  "maxMs": 6.36,
   "rows": [
     {
       "change_id": "CH001",
@@ -78,7 +78,7 @@
       "cycles": 0,
       "overallRisk": "Medium",
       "oraclePaths": 1,
-      "ms": 1.14
+      "ms": 0.92
     },
     {
       "change_id": "CH002",
@@ -148,7 +148,7 @@
       "cycles": 0,
       "overallRisk": "None",
       "oraclePaths": 0,
-      "ms": 0.05
+      "ms": 0.04
     },
     {
       "change_id": "CH003",
@@ -288,7 +288,7 @@
       "cycles": 0,
       "overallRisk": "None",
       "oraclePaths": 0,
-      "ms": 0.04
+      "ms": 0.07
     },
     {
       "change_id": "CH005",
@@ -428,7 +428,7 @@
       "cycles": 0,
       "overallRisk": "None",
       "oraclePaths": 0,
-      "ms": 0.12
+      "ms": 0.11
     },
     {
       "change_id": "CH007",
@@ -568,7 +568,7 @@
       "cycles": 0,
       "overallRisk": "None",
       "oraclePaths": 0,
-      "ms": 0.05
+      "ms": 0.02
     },
     {
       "change_id": "CH009",
@@ -638,7 +638,7 @@
       "cycles": 1,
       "overallRisk": "Medium",
       "oraclePaths": 28,
-      "ms": 7.61
+      "ms": 6.36
     },
     {
       "change_id": "CH010",
@@ -708,7 +708,7 @@
       "cycles": 1,
       "overallRisk": "High",
       "oraclePaths": 6,
-      "ms": 0.17
+      "ms": 0.1
     },
     {
       "change_id": "CH011",
@@ -918,7 +918,7 @@
       "cycles": 1,
       "overallRisk": "High",
       "oraclePaths": 31,
-      "ms": 0.26
+      "ms": 0.25
     },
     {
       "change_id": "CH014",
@@ -988,7 +988,7 @@
       "cycles": 0,
       "overallRisk": "None",
       "oraclePaths": 0,
-      "ms": 0.09
+      "ms": 0.07
     },
     {
       "change_id": "CH015",
@@ -1058,7 +1058,7 @@
       "cycles": 0,
       "overallRisk": "None",
       "oraclePaths": 0,
-      "ms": 0.02
+      "ms": 0.01
     },
     {
       "change_id": "CH016",
@@ -1408,7 +1408,7 @@
       "cycles": 0,
       "overallRisk": "High",
       "oraclePaths": 1,
-      "ms": 0.04
+      "ms": 0.03
     },
     {
       "change_id": "CH021",
@@ -1898,7 +1898,7 @@
       "cycles": 0,
       "overallRisk": "Low (uncertain)",
       "oraclePaths": 4,
-      "ms": 0.05
+      "ms": 0.04
     },
     {
       "change_id": "CH028",
@@ -2178,7 +2178,7 @@
       "cycles": 0,
       "overallRisk": "Critical",
       "oraclePaths": 12,
-      "ms": 0.11
+      "ms": 0.08
     },
     {
       "change_id": "CH032",
@@ -2528,7 +2528,7 @@
       "cycles": 1,
       "overallRisk": "High",
       "oraclePaths": 6,
-      "ms": 0.14
+      "ms": 0.09
     }
   ]
 }
