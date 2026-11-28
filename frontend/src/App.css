@@ -1131,36 +1131,43 @@ textarea { resize: vertical; font-size: 12.5px; line-height: 1.6; }
 .chip-risk-uncertain { border-color: color-mix(in srgb, var(--uncertain) 50%, var(--border)); }
 .collision-ids .id-chip { cursor: default; font-family: var(--font-sans); }
 
-/* ---------- Background bubbles ---------- */
-.bubbles { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.app > .page, .app > .footer { position: relative; z-index: 1; }
-.bubble {
-  --b: 125, 196, 255; /* light blue in light mode */
+/* ---------- Animated background (aurora + faint grid) ---------- */
+.backdrop { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.app > .page, .app > .footer, .app > .login { position: relative; z-index: 1; }
+.aurora {
+  --c: 120, 186, 255; /* light blue in light mode */
   position: absolute;
-  bottom: -160px;
+  width: 60vmax; height: 60vmax;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.7), rgba(var(--b), 0.4) 38%, rgba(var(--b), 0.18) 70%);
-  box-shadow: inset 0 0 0 1px rgba(var(--b), 0.5);
-  opacity: 0.55;
-  animation: bubble-rise 30s linear infinite;
+  background: radial-gradient(closest-side, rgba(var(--c), 0.55), rgba(var(--c), 0.18) 55%, transparent 75%);
+  filter: blur(40px);
+  opacity: 0.7;
   will-change: transform;
 }
-@keyframes bubble-rise {
-  0% { transform: translate3d(0, 0, 0) scale(0.85); opacity: 0; }
-  10% { opacity: 0.55; }
-  25% { transform: translate3d(16px, calc(-0.25 * (100vh + 220px)), 0) scale(0.9); }
-  50% { transform: translate3d(-14px, calc(-0.5 * (100vh + 220px)), 0) scale(0.95); }
-  75% { transform: translate3d(12px, calc(-0.75 * (100vh + 220px)), 0) scale(1); }
-  85% { opacity: 0.45; }
-  100% { transform: translate3d(0, calc(-100vh - 220px), 0) scale(1.05); opacity: 0; }
+.aurora-1 { top: -25vmax; left: -15vmax; animation: drift-1 38s ease-in-out infinite alternate; }
+.aurora-2 { top: 20vh; right: -25vmax; --c: 160, 170, 255; opacity: 0.5; animation: drift-2 46s ease-in-out infinite alternate; }
+.aurora-3 { bottom: -35vmax; left: 25vw; width: 50vmax; height: 50vmax; opacity: 0.55; animation: drift-3 52s ease-in-out infinite alternate; }
+@keyframes drift-1 { to { transform: translate3d(18vw, 14vh, 0) scale(1.15); } }
+@keyframes drift-2 { to { transform: translate3d(-22vw, -10vh, 0) scale(0.9); } }
+@keyframes drift-3 { to { transform: translate3d(-14vw, -18vh, 0) scale(1.1); } }
+/* A faint grid that pans slowly, faded out towards the edges. */
+.backdrop-grid {
+  position: absolute; inset: -64px;
+  --g: rgba(60, 90, 150, 0.07);
+  background-image: linear-gradient(var(--g) 1px, transparent 1px), linear-gradient(90deg, var(--g) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 0%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 0%, transparent 75%);
+  animation: grid-pan 24s linear infinite;
+  will-change: transform;
 }
-:root[data-theme='dark'] .bubble {
-  --b: 255, 143, 190; /* light pink in dark mode */
-  background: radial-gradient(circle at 32% 30%, rgba(255, 222, 236, 0.62), rgba(var(--b), 0.42) 40%, rgba(var(--b), 0.18) 72%);
-  box-shadow: inset 0 0 0 1px rgba(var(--b), 0.4), 0 0 24px rgba(var(--b), 0.12);
-}
-@media (prefers-reduced-motion: reduce) { .bubble { animation: none; opacity: 0; } }
-@media print { .bubbles { display: none; } }
+@keyframes grid-pan { to { transform: translate3d(64px, 64px, 0); } }
+:root[data-theme='dark'] .aurora { --c: 255, 120, 180; opacity: 0.42; } /* pink in dark mode */
+:root[data-theme='dark'] .aurora-2 { --c: 214, 110, 220; opacity: 0.3; }
+:root[data-theme='dark'] .aurora-3 { --c: 255, 150, 190; opacity: 0.28; }
+:root[data-theme='dark'] .backdrop-grid { --g: rgba(255, 170, 210, 0.05); }
+@media (prefers-reduced-motion: reduce) { .aurora, .backdrop-grid { animation: none; } }
+@media print { .backdrop { display: none; } }
 
 /* ---------- Light mode: blend surfaces into the tinted background ---------- */
 :root[data-theme='light'] body {
@@ -1170,7 +1177,7 @@ textarea { resize: vertical; font-size: 12.5px; line-height: 1.6; }
     var(--bg);
   background-attachment: fixed;
 }
-/* Cards: mostly opaque so text stays crisp, with a hint of the bubbles behind. No backdrop blur
+/* Cards: mostly opaque so text stays crisp, with a hint of the background behind. No backdrop blur
    here: it would give every card its own stacking context and clip the info popovers. */
 :root[data-theme='light'] .card,
 :root[data-theme='light'] .verdict {

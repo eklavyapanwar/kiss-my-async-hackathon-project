@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { TopBar } from './components/TopBar.jsx'
 import { SideNav } from './components/SideNav.jsx'
-import { Bubbles } from './components/Bubbles.jsx'
+import { Backdrop } from './components/Backdrop.jsx'
 import { readRecent, pushRecent } from './lib/recent.js'
 import { AnalyzePage } from './pages/AnalyzePage.jsx'
 import { BatchPage } from './pages/BatchPage.jsx'
@@ -75,7 +75,7 @@ function App() {
   if (!user) {
     return (
       <div className="app app-login">
-        <Bubbles />
+        <Backdrop />
         {mode === null && !user ? <div className="login-splash" aria-busy="true" /> : <LoginPage />}
       </div>
     )
@@ -84,7 +84,7 @@ function App() {
 
   return (
     <div className={`app ${menuOpen ? 'menu-open' : ''}`}>
-      <Bubbles />
+      <Backdrop />
       <TopBar menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((o) => (o === 'click' ? false : 'click'))} theme={theme} onToggleTheme={toggleTheme} onSearch={onSearch} />
       <SideNav
         page={page}
