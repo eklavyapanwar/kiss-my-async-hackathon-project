@@ -304,7 +304,6 @@ export function ImpactGraph(props) {
               hop={result.affected.length ? ripple.hop : Infinity}
               selectedId={props.selectedId}
               onSelect={props.onSelect}
-              theme={document.documentElement.dataset.theme}
             />
           </Suspense>
         ) : result.affected.length === 0 && view === 'impact' ? (
@@ -326,14 +325,26 @@ export function ImpactGraph(props) {
           <div className="graph-toast" role="status">✓ Nothing downstream breaks. No consumer uses {result.contractScope === 'ALL' ? 'any contract' : `the ${result.contractScope} contract`} of {result.root.component_id}.</div>
         )}
       </div>
-      <div className="graph-legend" aria-label="Legend">
-        <span className="legend-item"><span className="swatch swatch-root" />Changed</span>
-        <span className="legend-item"><span className="swatch swatch-high" />High</span>
-        <span className="legend-item"><span className="swatch swatch-degraded" />Degraded</span>
-        <span className="legend-item"><span className="swatch swatch-uncertain" />Uncertain (dashed)</span>
-        <span className="legend-item"><span className="swatch swatch-safe" />Not affected</span>
-        <span className="legend-hint muted">Scroll to zoom · drag to pan</span>
-      </div>
+      {view === '3d' ? (
+        <div className="graph-legend" aria-label="Legend">
+          <span className="legend-item"><span className="dot3 dot3-root" />Changed</span>
+          <span className="legend-item"><span className="dot3 bg-high" />High</span>
+          <span className="legend-item"><span className="dot3 bg-degraded" />Degraded</span>
+          <span className="legend-item"><span className="dot3 bg-uncertain" />Uncertain</span>
+          <span className="legend-item"><span className="dot3 dot3-idle" />Not affected</span>
+          <span className="legend-item"><span className="dot3 dot3-path" />Selected path</span>
+          <span className="legend-hint muted">Drag to orbit · scroll to zoom · click a service for details</span>
+        </div>
+      ) : (
+        <div className="graph-legend" aria-label="Legend">
+          <span className="legend-item"><span className="swatch swatch-root" />Changed</span>
+          <span className="legend-item"><span className="swatch swatch-high" />High</span>
+          <span className="legend-item"><span className="swatch swatch-degraded" />Degraded</span>
+          <span className="legend-item"><span className="swatch swatch-uncertain" />Uncertain (dashed)</span>
+          <span className="legend-item"><span className="swatch swatch-safe" />Not affected</span>
+          <span className="legend-hint muted">Scroll to zoom · drag to pan</span>
+        </div>
+      )}
     </section>
   )
 }
