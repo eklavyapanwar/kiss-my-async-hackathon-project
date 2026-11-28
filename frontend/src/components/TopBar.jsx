@@ -8,14 +8,17 @@ const TABS = [
 export function TopBar({ page, onNavigate, theme, onToggleTheme }) {
   return (
     <header className="topbar">
-      <a className="brand" href="#/analyze" aria-label="Before It Breaks home">
-        <svg className="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <rect x="1" y="1" width="30" height="30" rx="8" fill="var(--text)" />
-          <path d="M9 22 L14 14 L18 18 L23 9" stroke="var(--bg)" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="23" cy="9" r="2.6" fill="var(--high)" />
-        </svg>
+      <a className="brand" href="#/analyze" aria-label="WillItBreak? home">
         <span className="brand-text">
-          <strong>Before It Breaks</strong>
+          <span className="brand-name">
+            <strong>WillItBreak</strong>
+            {/* The question mark has tipped over and is lying on the ground. */}
+            <svg className="brand-mark" viewBox="0 0 30 22" aria-hidden="true">
+              <text className="brand-q" transform="translate(4 26.2) rotate(90)" x="-18.5" y="0">?</text>
+              <path d="M27 14 l2.4 -1.6 M27.8 17.8 l2.8 -.3" stroke="currentColor" strokeOpacity=".4" strokeWidth="1.1" strokeLinecap="round" />
+              <line x1="0" y1="21" x2="30" y2="21" stroke="currentColor" strokeOpacity=".3" strokeWidth="1.1" strokeLinecap="round" />
+            </svg>
+          </span>
           <span className="brand-sub">Change impact for 60 services</span>
         </span>
       </a>

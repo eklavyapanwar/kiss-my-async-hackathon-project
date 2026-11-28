@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "PS-04 Before It Breaks: change impact API and engine tooling",
+  "description": "WillItBreak? (PS-04 Before It Breaks): change impact API and engine tooling",
   "scripts": {
     "convert": "node scripts/xlsx-to-json.mjs",
     "start": "node src/server.js",

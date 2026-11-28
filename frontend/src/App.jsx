@@ -44,7 +44,7 @@ function App() {
       {page === 'benchmark' && <BenchmarkPage navigate={navigate} />}
       {page === 'how' && <HowPage />}
       <footer className="footer">
-        INNOVEDAM 2026 · PS-04 Before It Breaks · Simulated risk exposure on fictional data, not a real outage prediction.
+        INNOVEDAM 2026 · WillItBreak? (PS-04 "Before It Breaks") · Simulated risk exposure on fictional data, not a real outage prediction.
       </footer>
     </div>
   )
