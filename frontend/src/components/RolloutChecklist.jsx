@@ -52,9 +52,9 @@ function IdList({ ids, onSelect }) {
 function Step({ step, done, onToggle, onSelect }) {
   const [open, setOpen] = useState(false)
   return (
-    <li className={`step ${done ? 'step-done' : ''}`}>
+    <li className={`step step-tone step-${step.key} ${done ? 'step-done' : ''}`}>
       <label className="step-main">
-        <input type="checkbox" checked={done} onChange={onToggle} />
+        <input type="checkbox" className="step-check" checked={done} onChange={onToggle} />
         <span className="step-icon" aria-hidden="true">{step.icon}</span>
         <span className="step-title">{step.title}</span>
       </label>
@@ -89,14 +89,14 @@ export function RolloutChecklist({ result, onSelect }) {
   return (
     <div className="checklist">
       <div className="checklist-progress">
-        <div className="checklist-bar"><span style={{ width: `${(done.size / steps.length) * 100}%` }} /></div>
-        <span className="muted small">{done.size} of {steps.length} done</span>
+        <div className={`checklist-bar ${done.size === steps.length ? 'checklist-bar-full' : ''}`}><span style={{ width: `${(done.size / steps.length) * 100}%` }} /></div>
+        <span className="muted small checklist-count"><b>{done.size}</b> of {steps.length} done</span>
       </div>
       <ol className="steps">
         {shown.map((s) => <Step key={s.key} step={s} done={done.has(s.key)} onToggle={() => toggle(s.key)} onSelect={onSelect} />)}
       </ol>
       {steps.length > 4 && (
-        <button type="button" className="link-btn small" onClick={() => setMore(!more)}>
+        <button type="button" className="link-btn small checklist-more" onClick={() => setMore(!more)}>
           {more ? 'Show fewer steps' : `Show ${steps.length - 4} more step${steps.length - 4 === 1 ? '' : 's'}`}
         </button>
       )}

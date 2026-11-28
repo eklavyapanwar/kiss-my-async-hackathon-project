@@ -37,7 +37,7 @@ export function HiddenRisks({ result, onSelect }) {
       </p>
       <ul className="steps">
         {shown.map((l) => (
-          <li key={l.edge_id} className="step">
+          <li key={l.edge_id} className="step step-tone step-hidden">
             <div className="hidden-link">
               <code>{l.edge_id}</code>
               <span className="mono small">{l.provider_id} → {l.consumer_id}</span>
@@ -62,7 +62,7 @@ export function TestPlan({ result, onSelect }) {
     <div>
       <ol className="steps">
         {tests.map((t) => (
-          <li key={t.key} className="step">
+          <li key={t.key} className={`step step-tone step-${t.key}`}>
             <div className="step-main">
               <span className="step-icon" aria-hidden="true">{t.icon}</span>
               <span className="step-title">{t.title}</span>
@@ -83,7 +83,7 @@ export function OverviewTabs({ result, onSelect }) {
   const tabs = [
     ['plan', 'Checklist'],
     ['tests', 'What to test'],
-    ['hidden', `Hidden risks${hidden ? ` ${hidden}` : ''}`],
+    ['hidden', <>Hidden risks{hidden ? <span className="tab-count">{hidden}</span> : null}</>],
   ]
   return (
     <div className="panel-section">
