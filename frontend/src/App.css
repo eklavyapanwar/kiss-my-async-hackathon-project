@@ -1163,3 +1163,27 @@ textarea { resize: vertical; font-size: 12.5px; line-height: 1.6; }
 }
 @media (prefers-reduced-motion: reduce) { .bubble { animation: none; opacity: 0; } }
 @media print { .bubbles { display: none; } }
+
+/* ---------- Light mode: blend surfaces into the tinted background ---------- */
+:root[data-theme='light'] body {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #dfe9fb 0%, transparent 60%),
+    radial-gradient(900px 600px at 100% 0%, #e8e6fb 0%, transparent 55%),
+    var(--bg);
+  background-attachment: fixed;
+}
+/* Cards: mostly opaque so text stays crisp, with a hint of the bubbles behind. No backdrop blur
+   here: it would give every card its own stacking context and clip the info popovers. */
+:root[data-theme='light'] .card,
+:root[data-theme='light'] .verdict {
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  border-color: color-mix(in srgb, var(--border) 85%, white);
+  box-shadow: 0 1px 2px rgba(40, 62, 110, 0.05), 0 8px 24px -14px rgba(40, 62, 110, 0.18);
+}
+:root[data-theme='light'] .topbar { background: color-mix(in srgb, var(--surface) 72%, transparent); }
+:root[data-theme='light'] .sidenav {
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+:root[data-theme='light'] .graph-canvas { background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
