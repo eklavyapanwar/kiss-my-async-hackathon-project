@@ -1,8 +1,10 @@
 import { MenuButton } from './SideNav.jsx'
 import { Search } from './Search.jsx'
 import { UserMenu } from './UserMenu.jsx'
+import { useAuth } from '../lib/auth.jsx'
 
-export function TopBar({ menuOpen, onToggleMenu, theme, onToggleTheme, onSearch }) {
+export function TopBar({ menuOpen, onToggleMenu, theme, onToggleTheme, onSearch, page }) {
+  const { user } = useAuth()
   return (
     <header className="topbar">
       <MenuButton open={menuOpen} onClick={onToggleMenu} />
@@ -25,6 +27,12 @@ export function TopBar({ menuOpen, onToggleMenu, theme, onToggleTheme, onSearch 
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor" /></svg>
         )}
       </button>
+      {user?.role === 'admin' && (
+        <a className={`icon-btn admin-btn ${page === 'admin' ? 'admin-btn-on' : ''}`} href="#/admin" aria-label="Admin portal" title="Admin portal">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6l-7-3Zm-2.5 9 1.8 1.8L15 10" /></svg>
+          <span className="admin-btn-label">Admin</span>
+        </a>
+      )}
       <UserMenu />
     </header>
   )

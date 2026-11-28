@@ -92,3 +92,33 @@ test('admins can read the audit log', async () => {
   assert.ok(log.some((e) => e.action === 'export'));
   assert.ok(log.some((e) => e.action === 'login.failed'));
 });
+
+test('profiles, password reset and sign-out-everywhere revoke live tokens', async () => {
+  const admin = await tokenFor('admin', 'Admin@2026');
+  const created = await call('POST', '/api/admin/users', { token: admin, body: { username: 'ops1', name: 'Ops One', role: 'viewer', password: 'ops-pass-01', email: 'ops1@example.com', team: 'SRE' } });
+  assert.equal(created.status, 201);
+  assert.equal((await created.json()).team, 'SRE');
+  assert.equal((await call('POST', '/api/admin/users', { token: admin, body: { username: 'ops2', role: 'viewer', password: 'ops-pass-02', email: 'not-an-email' } })).status, 400);
+  const t1 = await tokenFor('ops1', 'ops-pass-01');
+  assert.equal((await call('PATCH', '/api/admin/users/ops1', { token: admin, body: { revokeSessions: true } })).status, 200);
+  assert.equal((await call('GET', '/api/auth/me', { token: t1 })).status, 401, 'signed out everywhere');
+  const t2 = await tokenFor('ops1', 'ops-pass-01');
+  assert.equal((await call('PATCH', '/api/admin/users/ops1', { token: admin, body: { password: 'brand-new-pass' } })).status, 200);
+  assert.equal((await call('GET', '/api/auth/me', { token: t2 })).status, 401, 'reset revokes');
+  assert.equal((await login('ops1', 'brand-new-pass')).status, 200);
+});
+
+test('users change their own password; admins delete users but not themselves', async () => {
+  const admin = await tokenFor('admin', 'Admin@2026');
+  await call('POST', '/api/admin/users', { token: admin, body: { username: 'temp1', role: 'viewer', password: 'temp-pass-1' } });
+  const t = await tokenFor('temp1', 'temp-pass-1');
+  assert.equal((await call('POST', '/api/auth/password', { token: t, body: { current: 'wrong', next: 'whatever-123' } })).status, 400);
+  const changed = await call('POST', '/api/auth/password', { token: t, body: { current: 'temp-pass-1', next: 'temp-pass-2' } });
+  assert.equal(changed.status, 200);
+  assert.equal((await call('GET', '/api/auth/me', { token: (await changed.json()).token })).status, 200, 'new token works');
+  assert.equal((await call('DELETE', '/api/admin/users/admin', { token: admin })).status, 400);
+  assert.equal((await call('DELETE', '/api/admin/users/temp1', { token: admin })).status, 204);
+  assert.equal((await login('temp1', 'temp-pass-2')).status, 401);
+  const sys = await (await call('GET', '/api/admin/system', { token: admin })).json();
+  assert.equal(sys.policy.maxFailedLogins, 5);
+});

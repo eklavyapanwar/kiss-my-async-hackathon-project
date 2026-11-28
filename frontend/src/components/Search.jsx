@@ -26,7 +26,14 @@ function buildIndex(user) {
     }
   })
   const pages = NAV.filter((n) => canOpen(user, n.id)).map((n) => ({ kind: 'page', id: n.id, title: n.label, sub: n.hint, hay: `${n.label} ${n.hint}`.toLowerCase() }))
-  return { services, changes, pages }
+  // Admin shortcuts straight into the portal.
+  const actions = user?.role === 'admin' ? [
+    { id: 'users', title: 'Manage users', sub: 'Admin portal · roles, status, passwords', to: ['admin', { tab: 'users' }] },
+    { id: 'add-user', title: 'Add a user', sub: 'Admin portal · invite someone', to: ['admin', { tab: 'users', add: '1' }] },
+    { id: 'activity', title: 'Activity log', sub: 'Admin portal · who did what', to: ['admin', { tab: 'activity' }] },
+    { id: 'security', title: 'Security', sub: 'Admin portal · failed sign-ins, policy', to: ['admin', { tab: 'security' }] },
+  ].map((a) => ({ ...a, kind: 'action', hay: `${a.title} ${a.sub} admin user`.toLowerCase() })) : []
+  return { services, changes, pages, actions }
 }
 
 function score(item, q) {
@@ -37,7 +44,7 @@ function score(item, q) {
   return item.hay.includes(q) ? 3 : -1
 }
 
-const GROUPS = [['services', 'Services', 6], ['changes', 'Practice changes', 4], ['pages', 'Pages', 4]]
+const GROUPS = [['services', 'Services', 6], ['changes', 'Practice changes', 4], ['pages', 'Pages', 5], ['actions', 'Admin', 4]]
 
 export function Search({ onPick }) {
   const [open, setOpen] = useState(false)
@@ -53,7 +60,7 @@ export function Search({ onPick }) {
     return GROUPS.map(([key, label, max]) => {
       const items = query
         ? index[key].map((it) => [score(it, query), it]).filter(([s]) => s >= 0).sort((a, b) => a[0] - b[0]).map(([, it]) => it)
-        : key === 'pages' ? index.pages : index[key].slice(0, key === 'services' ? 4 : 2)
+        : key === 'pages' || key === 'actions' ? index[key] : index[key].slice(0, key === 'services' ? 4 : 2)
       return { label, items: items.slice(0, max) }
     }).filter((g) => g.items.length)
   }, [q, index])
@@ -128,7 +135,7 @@ export function Search({ onPick }) {
                     onMouseEnter={() => setCursor(idx)}
                     onClick={() => pick(it)}
                   >
-                    <span className={`search-tag search-tag-${it.kind}`}>{it.kind === 'service' ? 'SVC' : it.kind === 'change' ? 'CHG' : 'GO'}</span>
+                    <span className={`search-tag search-tag-${it.kind}`}>{it.kind === 'service' ? 'SVC' : it.kind === 'change' ? 'CHG' : it.kind === 'action' ? 'ADM' : 'GO'}</span>
                     <span className="search-text"><b>{it.title}</b><span>{it.sub}</span></span>
                     <span className="search-go">{it.kind === 'service' ? 'Open ↵' : '↵'}</span>
                   </button>

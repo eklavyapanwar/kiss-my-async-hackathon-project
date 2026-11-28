@@ -50,7 +50,22 @@ export function createApp(dataset, { auth = createAuth() } = {}) {
       const r = auth.updateUser(user, name, body ?? {});
       return r.error ? [r.status, { error: r.error }] : [r.status, r.body];
     }],
-    ['GET', /^\/api\/admin\/audit$/, ADMIN, () => [200, auth.auditLog(200)]],
+    ['DELETE', /^\/api\/admin\/users\/([a-z0-9._-]+)$/, ADMIN, (_req, [name], _b, user) => {
+      const r = auth.deleteUser(user, name);
+      return r.error ? [r.status, { error: r.error }] : [204, null];
+    }],
+    ['POST', /^\/api\/auth\/password$/, USER, (_req, _m, body, user) => {
+      const r = auth.changeOwnPassword(user, body ?? {});
+      return r.error ? [r.status, { error: r.error }] : [200, r.body];
+    }],
+    ['GET', /^\/api\/admin\/audit$/, ADMIN, () => [200, auth.auditLog(500)]],
+    ['GET', /^\/api\/admin\/system$/, ADMIN, () => [200, {
+      policy: auth.policy,
+      ephemeralSecret: auth.ephemeralSecret,
+      uptimeSeconds: Math.round(process.uptime()),
+      node: process.version,
+      dataset: { components: model.components.size, edges: model.edges.length, changes: dataset.changes.length, telemetry: dataset.telemetry?.length ?? 0 },
+    }]],
     ['GET', /^\/api\/graph$/, USER, () => [200, graph]],
     ['GET', /^\/api\/changes$/, USER, () => [200, dataset.changes]],
     ['GET', /^\/api\/impact\/([A-Za-z0-9_-]+)$/, USER, (_req, [id]) => {
@@ -78,7 +93,7 @@ export function createApp(dataset, { auth = createAuth() } = {}) {
 
   return async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     if (req.method === 'OPTIONS') { res.writeHead(204).end(); return; }
 

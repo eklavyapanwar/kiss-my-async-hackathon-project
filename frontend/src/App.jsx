@@ -9,6 +9,7 @@ import { BenchmarkPage } from './pages/BenchmarkPage.jsx'
 import { HowPage } from './pages/HowPage.jsx'
 import { LoginPage } from './pages/LoginPage.jsx'
 import { AdminPage } from './pages/AdminPage.jsx'
+import { Footer } from './components/Footer.jsx'
 import { useAuth, canOpen } from './lib/auth.jsx'
 import { useHashRoute } from './lib/useHashRoute.js'
 import './App.css'
@@ -65,6 +66,7 @@ function App() {
   // it opens a what-if for that service; a practice change or page opens directly.
   const onSearch = (item) => {
     if (item.kind === 'page') return navigate(item.id)
+    if (item.kind === 'action') return navigate(...item.to)
     if (item.kind === 'change') return navigate('analyze', { change: item.id })
     const detail = { id: item.id, handled: false }
     if (page === 'analyze') window.dispatchEvent(new CustomEvent('bib:find', { detail }))
@@ -85,7 +87,7 @@ function App() {
   return (
     <div className={`app ${menuOpen ? 'menu-open' : ''}`}>
       <Backdrop />
-      <TopBar menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((o) => (o === 'click' ? false : 'click'))} theme={theme} onToggleTheme={toggleTheme} onSearch={onSearch} />
+      <TopBar menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((o) => (o === 'click' ? false : 'click'))} theme={theme} onToggleTheme={toggleTheme} onSearch={onSearch} page={page} />
       <SideNav
         page={page}
         params={route.params}
@@ -112,10 +114,8 @@ function App() {
       {allowed && page === 'batch' && <BatchPage navigate={navigate} />}
       {allowed && page === 'benchmark' && <BenchmarkPage navigate={navigate} />}
       {allowed && page === 'how' && <HowPage />}
-      {allowed && page === 'admin' && <AdminPage />}
-      <footer className="footer">
-        INNOVEDAM 2026 · WillItBreak? (PS-04 "Before It Breaks") · Simulated risk exposure on fictional data, not a real outage prediction.
-      </footer>
+      {allowed && page === 'admin' && <AdminPage params={route.params} navigate={navigate} />}
+      <Footer navigate={navigate} onTour={startTour} />
     </div>
   )
 }
