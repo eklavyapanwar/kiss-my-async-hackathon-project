@@ -1,0 +1,20 @@
+{
+  "name": "backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "PS-04 Before It Breaks: change impact API and engine tooling",
+  "scripts": {
+    "convert": "node scripts/xlsx-to-json.mjs",
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/",
+    "bench": "node scripts/benchmark.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "read-excel-file": "^9.3.20"
+  }
+}
