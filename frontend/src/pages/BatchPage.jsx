@@ -3,6 +3,7 @@ import { OverallBadge } from '../components/RiskBadge.jsx'
 import { model, analyzeChange, componentById } from '../lib/engine.js'
 import { parseText, parseFile, toCsv } from '../lib/batch.js'
 import { download, toMarkdown } from '../lib/report.js'
+import { Collisions } from '../components/Collisions.jsx'
 
 const SAMPLE = `change_id,component_id,change_type,urgency
 U001,S006,Event incompatible,Planned
@@ -101,6 +102,8 @@ export function BatchPage({ navigate }) {
         </div>
         {error && <p className="error" role="alert">{error}</p>}
       </section>
+
+      {ok.length > 1 && <Collisions rows={results.rows} />}
 
       <section className="card table-card">
         <div className="table-wrap">
