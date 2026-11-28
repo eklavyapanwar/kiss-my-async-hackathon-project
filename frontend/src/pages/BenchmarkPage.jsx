@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react'
 import { OverallBadge } from '../components/RiskBadge.jsx'
+import { CountUp } from '../components/CountUp.jsx'
 import { model, dataset, runBenchmark, componentById } from '../lib/engine.js'
 
 function run() {
@@ -25,10 +26,16 @@ export function BenchmarkPage({ navigate }) {
       </div>
 
       <section className="bench-hero">
-        <div className={`card bench-score ${failed.length ? 'bench-fail' : 'bench-pass'}`}>
-          <span className="stat-label">Changes passing</span>
-          <span className="bench-big">{report.passed}<span className="bench-of">/{report.changes}</span></span>
-          <span className="bench-rate">{report.passRate}%</span>
+        <div key={report.at.getTime()} className={`card bench-score ${failed.length ? 'bench-fail' : 'bench-pass'}`}>
+          <svg className="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" className="ring-track" />
+            <circle cx="60" cy="60" r="50" className="ring-fill" style={{ strokeDashoffset: 314 * (1 - report.passRate / 100) }} />
+          </svg>
+          <div className="bench-score-text">
+            <span className="stat-label">Changes passing</span>
+            <span className="bench-big"><CountUp value={report.passed} /><span className="bench-of">/{report.changes}</span></span>
+            <span className="bench-rate"><CountUp value={report.passRate} suffix="%" /> rule-conformant</span>
+          </div>
         </div>
         <div className="card stat">
           <span className="stat-label">Rule checks</span>

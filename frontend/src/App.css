@@ -672,3 +672,23 @@ textarea { resize: vertical; font-size: 12.5px; line-height: 1.6; }
   .react-flow__minimap { display: none; }
 }
 @media print { .hero, .playback { display: none !important; } }
+
+/* ---------- Page polish ---------- */
+.bench-score { flex-direction: row !important; align-items: center; gap: 18px; }
+.bench-score-text { display: flex; flex-direction: column; gap: 2px; }
+.ring { width: 92px; height: 92px; flex-shrink: 0; transform: rotate(-90deg); }
+.ring-track { fill: none; stroke: var(--surface-3); stroke-width: 12; }
+.ring-fill { fill: none; stroke: var(--safe); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 314; animation: ring 1.1s cubic-bezier(.2,.8,.2,1) both; }
+.bench-fail .ring-fill { stroke: var(--high); }
+@keyframes ring { from { stroke-dashoffset: 314; } }
+.bench-hero > *, .how-grid > *, .how-two > *, .batch-input, .how-scored { animation: rise 0.45s ease-out both; }
+.bench-hero > :nth-child(2), .how-grid > :nth-child(2) { animation-delay: 60ms; }
+.bench-hero > :nth-child(3), .how-grid > :nth-child(3) { animation-delay: 120ms; }
+.bench-hero > :nth-child(4), .how-grid > :nth-child(4) { animation-delay: 180ms; }
+.how-grid > :nth-child(5) { animation-delay: 240ms; }
+.how-grid > :nth-child(6) { animation-delay: 300ms; }
+.rule { transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; }
+.rule:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--border-strong); }
+.path-step { animation: rise 0.35s ease-out both; }
+.mini-row .badge, .table .badge { transition: transform 0.15s; }
+.table tbody tr:hover .badge { transform: scale(1.05); }
