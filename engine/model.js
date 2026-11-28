@@ -74,7 +74,7 @@ function summariseTelemetry(rows) {
  * raised or lowered by whether telemetry shows real traffic on the edge.
  * Confidence never changes the R4 risk label; it qualifies it.
  */
-export function edgeConfidence(dep, telemetry) {
+export function edgeConfidence(dep, telemetry, unstableThreshold = 0.85) {
   const notes = [];
   let conf = EVIDENCE_CONFIDENCE[dep.evidence] ?? 0.5;
   if (!dep.evidence) notes.push('evidence missing');
@@ -82,13 +82,17 @@ export function edgeConfidence(dep, telemetry) {
     conf *= 0.6;
     notes.push('strength unknown');
   }
-  if (telemetry && telemetry.calls > 0) {
+  if (telemetry && telemetry.calls > 0 && telemetry.observations >= 3) {
     conf = Math.min(0.99, conf + 0.05);
     notes.push(`traffic observed (${telemetry.calls} calls in ${telemetry.observations} samples)`);
-    if (telemetry.errorRate >= 0.5) notes.push(`edge already unstable (${Math.round(telemetry.errorRate * 100)}% failed calls)`);
+  } else if (telemetry && telemetry.calls > 0) {
+    notes.push(`sparse telemetry (${telemetry.observations} sample(s))`);
   } else {
     conf *= 0.75;
     notes.push('no telemetry for this edge');
+  }
+  if (telemetry && telemetry.calls > 0 && telemetry.errorRate >= unstableThreshold) {
+    notes.push(`edge already unstable (${Math.round(telemetry.errorRate * 100)}% failed calls, worse than most of the fleet)`);
   }
   return { confidence: Math.round(conf * 1000) / 1000, notes };
 }
@@ -108,10 +112,14 @@ export function buildModel(dataset) {
   }
   const telemetry = new Map([...telemetryRows].map(([k, rows]) => [k, summariseTelemetry(rows)]));
 
+  // "Unstable" is relative to the fleet: the top quarter of edges by failed-call rate.
+  const rates = [...telemetry.values()].map((t) => t.errorRate).sort((a, b) => a - b);
+  const unstableThreshold = rates.length ? rates[Math.floor(rates.length * 0.75)] : 1;
+
   const edges = dataset.dependencies.map((d) => {
     const tel = telemetry.get(`${d.consumer_id}->${d.provider_id}`) ?? null;
     const risk = edgeRisk(d);
-    const { confidence, notes } = edgeConfidence(d, tel);
+    const { confidence, notes } = edgeConfidence(d, tel, unstableThreshold);
     return { ...d, risk, rank: RISK_RANK[risk], confidence, notes, telemetry: tel };
   });
 
@@ -130,5 +138,5 @@ export function buildModel(dataset) {
   const documented = new Set(edges.map((e) => `${e.consumer_id}->${e.provider_id}`));
   const undocumented = [...telemetry.keys()].filter((k) => !documented.has(k));
 
-  return { components, edges, consumersOf, providersOf, telemetry, undocumented };
+  return { components, edges, consumersOf, providersOf, telemetry, undocumented, unstableThreshold };
 }
