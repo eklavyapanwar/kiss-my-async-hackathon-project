@@ -1,13 +1,9 @@
-const TABS = [
-  ['analyze', 'Analyze'],
-  ['batch', 'Batch run'],
-  ['benchmark', 'Benchmark'],
-  ['how', 'How it works'],
-]
+import { MenuButton } from './SideNav.jsx'
 
-export function TopBar({ page, onNavigate, theme, onToggleTheme }) {
+export function TopBar({ menuOpen, onToggleMenu, theme, onToggleTheme }) {
   return (
     <header className="topbar">
+      <MenuButton open={menuOpen} onClick={onToggleMenu} />
       <a className="brand" href="#/analyze" aria-label="WillItBreak? home">
         <span className="brand-text">
           <strong className="brand-name">
@@ -18,19 +14,6 @@ export function TopBar({ page, onNavigate, theme, onToggleTheme }) {
           <span className="brand-sub">Change impact for 60 services</span>
         </span>
       </a>
-      <nav className="tabs" aria-label="Main">
-        {TABS.map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            className={`tab ${page === id ? 'tab-active' : ''}`}
-            aria-current={page === id ? 'page' : undefined}
-            onClick={() => onNavigate(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
       <button type="button" className="icon-btn" onClick={onToggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>
         {theme === 'dark' ? (
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor" /><g stroke="currentColor" strokeWidth="2" strokeLinecap="round">{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <line key={a} x1="12" y1="2.5" x2="12" y2="4.5" transform={`rotate(${a} 12 12)`} />)}</g></svg>

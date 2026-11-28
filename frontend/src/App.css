@@ -1,8 +1,14 @@
 /* ---------- Layout shell ---------- */
 .app {
+  --rail: 64px;
+  --nav-open: 248px;
+  --topbar-h: 61px;
+  --spring: cubic-bezier(0.34, 1.32, 0.5, 1);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
+  padding-left: var(--rail); /* the rail is always there, so opening the menu never moves the page */
 }
 
 .topbar {
@@ -16,6 +22,155 @@
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: 1px solid var(--border);
+  margin-left: calc(-1 * var(--rail));
+  height: var(--topbar-h);
+  gap: 14px;
+  padding-left: 14px;
+}
+.topbar .icon-btn { margin-left: auto; }
+
+/* ---------- Side navigation ---------- */
+.menu-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.menu-btn:hover { background: var(--surface-2); border-color: var(--border); }
+.menu-btn span {
+  position: absolute;
+  left: 10px;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text);
+  transition: transform 0.45s var(--spring), width 0.3s ease, opacity 0.2s ease;
+}
+.menu-btn span:nth-child(1) { top: 12px; }
+.menu-btn span:nth-child(2) { top: 17px; width: 11px; }
+.menu-btn span:nth-child(3) { top: 22px; }
+/* Open: the bars fold into a left-pointing arrow (it tells you which way the panel will go). */
+.menu-btn-open span:nth-child(1) { transform: translate(-1px, 3px) rotate(-40deg); width: 10px; }
+.menu-btn-open span:nth-child(2) { width: 16px; }
+.menu-btn-open span:nth-child(3) { transform: translate(-1px, -3px) rotate(40deg); width: 10px; }
+
+.sidenav {
+  position: fixed;
+  z-index: 19;
+  top: var(--topbar-h);
+  bottom: 0;
+  left: 0;
+  width: var(--rail);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 10px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+  transition: width 0.55s var(--spring), box-shadow 0.4s ease;
+}
+.sidenav-open {
+  width: var(--nav-open);
+  box-shadow: 18px 0 48px -18px rgba(8, 12, 24, 0.35);
+}
+.nav-track { position: relative; }
+.nav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.nav-item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+.nav-item:hover { color: var(--text); background: var(--surface-2); }
+.nav-item:focus-visible { outline: 2px solid var(--accent, #38bdf8); outline-offset: -2px; }
+.nav-item-active, .nav-item-active:hover { color: var(--text); background: transparent; }
+.nav-icon {
+  width: 20px; height: 20px; flex-shrink: 0;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform 0.45s var(--spring);
+}
+.nav-item:hover .nav-icon { transform: scale(1.12); }
+/* The highlight slides between items instead of jumping. */
+.nav-indicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--surface-3);
+  transform: translateY(calc(var(--active) * 54px));
+  transition: transform 0.5s var(--spring);
+}
+.nav-indicator::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent, #38bdf8);
+}
+.nav-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  opacity: 0;
+  transform: translateX(-12px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.nav-label { font-weight: 600; font-size: 14px; }
+.nav-hint { font-size: 11.5px; color: var(--text-3); }
+.nav-foot {
+  margin-top: auto;
+  padding: 12px 12px 4px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--text-3);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-12px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+/* Open: labels follow the panel in, one after another. */
+.sidenav-open .nav-text, .sidenav-open .nav-foot {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.35s ease, transform 0.5s var(--spring);
+  transition-delay: calc(0.08s + var(--i, 0) * 0.055s);
+}
+.nav-scrim {
+  position: fixed;
+  z-index: 18;
+  inset: var(--topbar-h) 0 0 0;
+  background: rgba(8, 12, 24, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.nav-scrim-on { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .sidenav, .nav-indicator, .nav-text, .nav-foot, .menu-btn span, .nav-icon { transition-duration: 0.01s !important; transition-delay: 0s !important; }
 }
 
 .brand {
@@ -35,20 +190,6 @@
   transform-origin: 40% 76%; /* pivot on the dot, so it stays touching the k */
 }
 .brand-sub { font-size: 11.5px; color: var(--text-3); }
-
-.tabs { display: flex; gap: 2px; margin-right: auto; overflow-x: auto; scrollbar-width: none; }
-.tab {
-  border: 0;
-  background: transparent;
-  padding: 7px 12px;
-  border-radius: var(--radius-sm);
-  color: var(--text-2);
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.tab:hover { background: var(--surface-2); color: var(--text); }
-.tab-active { background: var(--surface-3); color: var(--text); }
 
 .icon-btn {
   display: grid;
@@ -551,10 +692,12 @@ textarea { resize: vertical; font-size: 12.5px; line-height: 1.6; }
   .how-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 760px) {
-  .topbar { padding: 8px 16px; gap: 12px; flex-wrap: wrap; }
+  .app { --rail: 0px; --topbar-h: 56px; }
+  .topbar { padding: 8px 12px; gap: 10px; }
   .brand-sub { display: none; }
-  .tabs { order: 3; width: 100%; margin-right: 0; }
-  .icon-btn { margin-left: auto; }
+  /* Phones: no rail, the menu is a drawer that slides in from the left. */
+  .sidenav { width: min(84vw, 280px); transform: translateX(-102%); transition: transform 0.5s var(--spring), box-shadow 0.4s ease; }
+  .sidenav-open { width: min(84vw, 280px); transform: none; }
   .page { padding: 16px; }
   .h1 { font-size: 20px; }
   .summary { grid-template-columns: 1fr 1fr; }
@@ -571,8 +714,9 @@ textarea { resize: vertical; font-size: 12.5px; line-height: 1.6; }
 
 /* ---------- Print: the report view ---------- */
 @media print {
-  .topbar, .picker, .export, .graph-head .seg, .react-flow__controls, .react-flow__minimap, .footer, .btn { display: none !important; }
+  .sidenav, .nav-scrim, .topbar, .picker, .export, .graph-head .seg, .react-flow__controls, .react-flow__minimap, .footer, .btn { display: none !important; }
   .page { padding: 0; max-width: none; }
+  .app { padding-left: 0; }
   .workspace { grid-template-columns: 1fr; }
   .panel { position: static; max-height: none; overflow: visible; }
   .card { box-shadow: none; break-inside: avoid; }
