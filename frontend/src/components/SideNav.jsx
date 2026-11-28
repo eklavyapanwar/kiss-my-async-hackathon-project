@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { model, analyzeChange, componentById, changeById, DRAMATIC, dataset } from '../lib/engine.js'
 import { useAuth, canOpen, ROLES } from '../lib/auth.jsx'
+import { Avatar } from './admin/shared.jsx'
 
 export const NAV = [
   {
@@ -44,7 +45,7 @@ export const NAV = [
   {
     id: 'admin',
     label: 'Admin',
-    hint: 'Users, roles, audit log',
+    hint: 'Users, activity, security',
     icon: <path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6l-7-3Zm-2.5 9 1.8 1.8L15 10" />,
   },
 ]
@@ -191,7 +192,7 @@ export function SideNav({ page, params, open, recent, theme, onToggleTheme, onOp
             </button>
           </div>
           <div className="nav-user">
-            <span className="avatar">{(user.name || user.username).slice(0, 2).toUpperCase()}</span>
+            <Avatar user={user} />
             <span className="nav-user-text"><b>{user.name}</b><span>{ROLES[user.role]}{mode === 'demo' ? ' · demo mode' : ''}</span></span>
             <button type="button" className="nav-signout" onClick={logout} title="Sign out" aria-label="Sign out">
               <Icon><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" /></Icon>
