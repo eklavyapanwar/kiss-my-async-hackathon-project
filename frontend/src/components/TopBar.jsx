@@ -15,7 +15,6 @@ export function TopBar({ menuOpen, onToggleMenu, theme, onToggleTheme, onSearch 
             {/* The question mark is tipping over, its foot resting on the end of the k. */}
             <span className="brand-q" aria-hidden="true">?</span>
           </strong>
-          <span className="brand-sub">Change impact for 60 services</span>
         </span>
       </a>
       <Search onPick={onSearch} />
