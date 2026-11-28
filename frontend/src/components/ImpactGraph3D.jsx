@@ -83,12 +83,16 @@ export default function ImpactGraph3D({ result, hop, selectedId, onSelect, theme
     const output = new OutputPass() // keeps colours (and the dark background) correct after bloom
     fg.postProcessingComposer().addPass(bloom)
     fg.postProcessingComposer().addPass(output)
+    // Start close enough that the clusters fill the frame; zoomToFit refines it once the layout settles.
+    fg.cameraPosition({ x: 0, y: 0, z: 300 })
+    const fit = setTimeout(() => fg.zoomToFit(800, 8), 1600)
     const controls = fg.controls()
     if (controls) {
       controls.autoRotate = true
       controls.autoRotateSpeed = 0.6
     }
     return () => {
+      clearTimeout(fit)
       fg.postProcessingComposer().removePass(output)
       fg.postProcessingComposer().removePass(bloom)
     }
@@ -152,7 +156,7 @@ export default function ImpactGraph3D({ result, hop, selectedId, onSelect, theme
         enableNodeDrag={false}
         warmupTicks={60}
         cooldownTicks={120}
-        onEngineStop={() => fgRef.current?.zoomToFit(600, 12)}
+        onEngineStop={() => fgRef.current?.zoomToFit(600, 8)}
         nodeLabel={(n) => {
           const a = affectedById.get(n.id)
           return `<div class="g3-tip"><b>${n.id} · ${n.name}</b><br/>${n.domain} · ${n.tier}${a ? `<br/><span style="color:${RISK_HEX[a.risk]}">${a.risk} · ${a.relation} · hop ${a.hops}</span>` : n.id === rootId ? '<br/>Changed service' : '<br/>Not affected'}</div>`
