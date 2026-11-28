@@ -41,8 +41,22 @@ function AnalysisView({ result }) {
   // The demo tour asks for the recommended first service to be selected.
   useEffect(() => {
     const onTour = () => setSelectedId(firstFix(result)?.component_id ?? null)
+    // Search asks to show a service: select it here if this change reaches it.
+    const onFind = (e) => {
+      const id = e.detail?.id
+      const hit = id === result.root.component_id || result.affected.some((a) => a.component_id === id)
+      if (!hit) return
+      e.detail.handled = true
+      setFilter(null)
+      setSelectedId(id === result.root.component_id ? null : id)
+      document.querySelector('.graph')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
     window.addEventListener('bib:select-first', onTour)
-    return () => window.removeEventListener('bib:select-first', onTour)
+    window.addEventListener('bib:find', onFind)
+    return () => {
+      window.removeEventListener('bib:select-first', onTour)
+      window.removeEventListener('bib:find', onFind)
+    }
   }, [result])
 
   return (
@@ -72,6 +86,11 @@ export function AnalyzePage({ params, navigate }) {
   const [compact, setCompact] = useState(readCompact)
   const [touring, setTouring] = useState(false)
   const collapse = () => { setCompact(true); writeCompact(true) }
+  useEffect(() => {
+    const onTour = () => setTouring(true)
+    window.addEventListener('bib:tour', onTour)
+    return () => window.removeEventListener('bib:tour', onTour)
+  }, [])
 
   const key = `${change.change_id}|${change.component_id}|${change.change_type}|${change.urgency}`
   // Recompute only when the change itself changes (params create a new object every render).
