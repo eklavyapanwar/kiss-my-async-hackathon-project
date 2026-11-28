@@ -183,10 +183,14 @@
 }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; gap: 3px; }
 .brand-name { font-size: 18px; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
+/* Logo colours match the pitch deck: Will (ink), It (teal), Break? (coral red). */
+.brand-will { color: var(--text); }
+.brand-it { color: #2dd4bf; }
+.brand-break, .brand-q { color: #f2545b; }
 .brand-q {
   display: inline-block;
   margin-left: -0.17em;
-  transform: rotate(40deg);
+  transform: rotate(30deg);
   transform-origin: 40% 76%; /* pivot on the dot, so it stays touching the k */
 }
 .brand-sub { font-size: 11.5px; color: var(--text-3); }

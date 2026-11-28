@@ -7,7 +7,9 @@ export function TopBar({ menuOpen, onToggleMenu, theme, onToggleTheme }) {
       <a className="brand" href="#/analyze" aria-label="WillItBreak? home">
         <span className="brand-text">
           <strong className="brand-name">
-            WillItBreak
+            <span className="brand-will">Will</span>
+            <span className="brand-it">It</span>
+            <span className="brand-break">Break</span>
             {/* The question mark is tipping over, its foot resting on the end of the k. */}
             <span className="brand-q" aria-hidden="true">?</span>
           </strong>
