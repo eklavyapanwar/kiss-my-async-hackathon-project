@@ -17,7 +17,30 @@ This repository contains the hackathon project with frontend and backend service
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev          # http://localhost:5173
+```
+
+The UI runs the shared engine in the browser, so it needs no backend. Pages:
+
+| Page | What it shows |
+|---|---|
+| Analyze | Pick a practice change or a what-if (any service, change type, urgency). Summary cards, an impact map (React Flow) coloured by risk, a side panel with path, weakest link, reason, confidence and mitigation, a sortable risk table, safe consumers and cycles. Export as Markdown, JSON or print. |
+| Batch run | Paste CSV/JSON or upload an .xlsx with a Changes sheet; analyses every change at once and downloads CSV, JSON or a Markdown report. Use it for the unseen changes. |
+| Benchmark | Runs all 36 practice changes live against the brute-force oracle and 10 rule checks each. |
+| How it works | The six rules and how each is applied, confidence model, architecture. |
+
+## Architecture
+
+```
+data/PS04_Before_It_Breaks.xlsx --(backend: npm run convert)--> data/ps04.json
+                                                                   |
+                                  engine/ (pure JS, no dependencies)
+                                  model.js      reversed graph, R4 edge risk, telemetry confidence
+                                  impact.js     BFS reach, per-level Dijkstra for R5, Tarjan cycles, reasons
+                                  mitigation.js per-service advice and rollout plan
+                                  benchmark.js  brute-force oracle + rule checks
+                                   /                 |                    \
+                  frontend/ (React + React Flow)  backend/ API (node:http)  backend/ CLI (analyze, bench)
 ```
 
 ### Backend
