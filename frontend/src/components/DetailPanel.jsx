@@ -8,7 +8,7 @@ function PathView({ item }) {
         const c = componentById.get(id)
         const edge = item.edges[i - 1]
         return (
-          <li key={id} className="path-step">
+          <li key={id} className="path-step" style={{ animationDelay: `${i * 110}ms` }}>
             {edge && (
               <div className={`path-edge edge-${edge.risk.toLowerCase()} ${edge.edge_id === item.weakestLink ? 'path-weakest' : ''}`}>
                 <span className="path-edge-line" aria-hidden="true" />

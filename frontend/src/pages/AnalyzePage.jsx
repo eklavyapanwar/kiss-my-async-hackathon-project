@@ -5,9 +5,14 @@ import { ImpactGraph } from '../components/ImpactGraph.jsx'
 import { DetailPanel } from '../components/DetailPanel.jsx'
 import { RiskTable } from '../components/RiskTable.jsx'
 import { ExportMenu } from '../components/ExportMenu.jsx'
-import { model, analyzeChange, changeById, dataset } from '../lib/engine.js'
+import { Hero } from '../components/Hero.jsx'
+import { model, analyzeChange, changeById, dataset, runBenchmark, DRAMATIC } from '../lib/engine.js'
 
 function changeFromParams(params) {
+  if (!params.c && !params.change) {
+    // Landing: open on a dramatic what-if so the first thing judges see is a real ripple.
+    params = { c: DRAMATIC[0]?.component_id ?? 'S006', t: DRAMATIC[0]?.change_type ?? 'Unavailable', u: 'Emergency' }
+  }
   if (params.c) {
     return {
       mode: 'whatif',
@@ -26,7 +31,7 @@ function changeFromParams(params) {
 function AnalysisView({ result }) {
   // Default selection: the change itself (overview + rollout plan).
   const [selectedId, setSelectedId] = useState(null)
-  const [view, setView] = useState('impact')
+  const [view, setView] = useState('full')
   const select = (id) => setSelectedId((cur) => (id === cur ? null : id))
 
   return (
@@ -62,16 +67,24 @@ export function AnalyzePage({ params, navigate }) {
     else goPractice(dataset.changes[0].change_id)
   }
 
+  const bench = useMemo(() => {
+    const r = runBenchmark(model, dataset.changes)
+    return `${r.passed}/${r.changes}`
+  }, [])
+
+  const simulate = () => {
+    const options = DRAMATIC.filter((d) => d.component_id !== change.component_id)
+    const pick = options[Math.floor(Math.random() * options.length)] ?? DRAMATIC[0]
+    goWhatIf({ component_id: pick.component_id, change_type: pick.change_type, urgency: 'Emergency' })
+  }
+
   return (
     <main className="page">
-      <div className="page-head">
-        <div>
-          <h1 className="h1">Analyze a change</h1>
-          <p className="muted">Pick a proposed change to see which services break, how badly, why, and what to do first.</p>
-        </div>
+      <Hero onSimulate={simulate} benchmark={bench} />
+      <div className="picker-row">
+        <ChangePicker mode={mode} change={change} onPractice={goPractice} onWhatIf={goWhatIf} onMode={setMode} />
         {outcome.result && <ExportMenu result={outcome.result} />}
       </div>
-      <ChangePicker mode={mode} change={change} onPractice={goPractice} onWhatIf={goWhatIf} onMode={setMode} />
       {outcome.error ? (
         <div className="card pad error" role="alert">Could not analyse this change: {outcome.error}</div>
       ) : (
