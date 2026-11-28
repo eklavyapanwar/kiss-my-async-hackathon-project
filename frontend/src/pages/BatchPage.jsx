@@ -108,7 +108,7 @@ export function BatchPage({ navigate }) {
             <thead>
               <tr>
                 <th>Change</th><th>Service</th><th>Type</th><th>Urgency</th><th>Overall</th>
-                <th className="num">Affected</th><th className="num">High</th><th className="num">Degr.</th><th className="num">Unc.</th>
+                <th className="num">Affected</th><th className="num">High</th><th className="num" title="Degraded">Slows down</th><th className="num" title="Uncertain">Not sure</th>
                 <th>Most exposed</th><th />
               </tr>
             </thead>
