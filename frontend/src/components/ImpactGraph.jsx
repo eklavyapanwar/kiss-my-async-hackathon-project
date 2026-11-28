@@ -178,12 +178,12 @@ function GraphInner({ result, view, selectedId, onSelect, hop }) {
       <FitOnChange fitKey={`${result.change.component_id}|${result.change.change_type}|${view}`} />
       <Background variant={BackgroundVariant.Dots} gap={20} size={1.4} color="var(--border-strong)" />
       <Controls showInteractive={false} position="bottom-left" />
-      <MiniMap
+      {view === 'impact' && <MiniMap
         pannable
         zoomable
         nodeColor={(n) => (n.type === 'lane' ? 'transparent' : n.data.isRoot ? 'var(--root)' : (n.data.state === 'lit' || n.data.state === 'fresh') ? RISK_VAR[n.data.risk] : 'var(--surface-3)')}
         maskColor="rgba(120,130,150,0.12)"
-      />
+      />}
     </ReactFlow>
   )
 }
