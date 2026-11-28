@@ -3,6 +3,7 @@ import { RiskBadge, ConfidenceMeter } from './RiskBadge.jsx'
 import { RISKS, RISK_RANK } from '../lib/engine.js'
 import { riskLabel } from '../lib/copy.js'
 import { FILTERS } from '../lib/filters.js'
+import { businessLine } from '../lib/insights.js'
 
 const TIER = { 'Tier 0': 0, 'Tier 1': 1, 'Tier 2': 2 }
 const COLUMNS = [
@@ -77,7 +78,7 @@ export function RiskTable({ result, selectedId, onSelect, filter: shared, onFilt
                   tabIndex={0}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(a.component_id) } }}
                 >
-                  <td><code>{a.component_id}</code> <span className="cell-name">{a.name}</span></td>
+                  <td><code>{a.component_id}</code> <span className="cell-name">{a.name}</span><div className="cell-biz">{businessLine(a)}</div></td>
                   <td><RiskBadge risk={a.risk} size="sm" /></td>
                   <td className="cap">{a.relation}</td>
                   <td>{a.criticality}</td>
