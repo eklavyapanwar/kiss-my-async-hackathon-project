@@ -4,6 +4,7 @@ import { model, analyzeChange, componentById } from '../lib/engine.js'
 import { parseText, parseFile, toCsv } from '../lib/batch.js'
 import { download, toMarkdown } from '../lib/report.js'
 import { Collisions } from '../components/Collisions.jsx'
+import { useAuth } from '../lib/auth.jsx'
 
 const SAMPLE = `change_id,component_id,change_type,urgency
 U001,S006,Event incompatible,Planned
@@ -12,6 +13,7 @@ U003,S024,Auth incompatible,Emergency
 U004,S060,API incompatible,Planned`
 
 export function BatchPage({ navigate }) {
+  const { record } = useAuth()
   const [text, setText] = useState(SAMPLE)
   const [changes, setChanges] = useState(() => parseText(SAMPLE))
   const [error, setError] = useState(null)
@@ -20,8 +22,10 @@ export function BatchPage({ navigate }) {
 
   const runText = () => {
     try {
-      setChanges(parseText(text))
+      const parsed = parseText(text)
+      setChanges(parsed)
       setFileName(null)
+      record('batch.run', `${parsed.length} pasted change(s)`)
       setError(null)
     } catch (err) {
       setError(err.message)
@@ -35,6 +39,7 @@ export function BatchPage({ navigate }) {
       const parsed = await parseFile(file)
       setChanges(parsed)
       setFileName(file.name)
+      record('batch.run', `${parsed.length} change(s) from ${file.name}`)
       setError(null)
     } catch (err) {
       setError(`Could not read ${file.name}: ${err.message}`)
@@ -81,9 +86,9 @@ export function BatchPage({ navigate }) {
         </div>
         {ok.length > 0 && (
           <div className="export">
-            <button type="button" className="btn" onClick={() => download('batch-summary.csv', toCsv(summaryRows), 'text/csv')}>Summary (.csv)</button>
-            <button type="button" className="btn" onClick={() => download('batch-results.json', JSON.stringify(results.rows.map((r) => r.result ?? { input: r.input, error: r.error }), null, 2), 'application/json')}>Full (.json)</button>
-            <button type="button" className="btn" onClick={() => download('batch-report.md', ok.map((r) => toMarkdown(r.result)).join('\n---\n\n'), 'text/markdown')}>Report (.md)</button>
+            <button type="button" className="btn" onClick={() => { record('export', 'batch-summary.csv'); download('batch-summary.csv', toCsv(summaryRows), 'text/csv') }}>Summary (.csv)</button>
+            <button type="button" className="btn" onClick={() => { record('export', 'batch-results.json'); download('batch-results.json', JSON.stringify(results.rows.map((r) => r.result ?? { input: r.input, error: r.error }), null, 2), 'application/json') }}>Full (.json)</button>
+            <button type="button" className="btn" onClick={() => { record('export', 'batch-report.md'); download('batch-report.md', ok.map((r) => toMarkdown(r.result)).join('\n---\n\n'), 'text/markdown') }}>Report (.md)</button>
           </div>
         )}
       </div>

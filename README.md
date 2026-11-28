@@ -56,11 +56,11 @@ npm run analyze -- S006 "Event incompatible"  # an unseen change
 npm run analyze -- --file unseen.json --out results.json
 ```
 
-API:
+API (every route except health needs a signed-in user; batch needs an admin):
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | `/api/health` | Liveness and graph size |
+| GET | `/api/health` | Liveness and graph size (public) |
 | GET | `/api/graph` | Components and edges (with risk, confidence, telemetry) for the graph view |
 | GET | `/api/changes` | The 36 practice changes |
 | GET | `/api/impact/:changeId` | Impact of a practice change |
@@ -69,3 +69,45 @@ API:
 | GET | `/api/benchmark` | Live rule benchmark over the practice changes |
 
 How the engine applies the rules is in [engine/README.md](engine/README.md).
+
+## Sign-in and roles
+
+Nobody sees the app until they sign in. There are two roles:
+
+| Role | Can do |
+|---|---|
+| Admin | Everything: Analyze, Batch run, Benchmark, exports, and the Admin dashboard (add users, change roles, disable accounts, read the audit log) |
+| Viewer | Analyze single changes, Benchmark, How it works. No Batch run, no exports, no Admin page |
+
+Demo accounts (change them before any real use):
+
+| Username | Password | Role |
+|---|---|---|
+| `admin` | `Admin@2026` | Admin |
+| `viewer` | `Viewer@2026` | Viewer |
+
+The sign-in page tells you which mode it is in:
+
+- **Server sign-in** (backend running, `cd backend && npm start`, with the Vite dev server proxying `/api`): this is the real
+  security boundary. Passwords are hashed with scrypt and a per-user salt and compared in constant time; sessions are
+  HMAC-SHA256 signed tokens that expire after 8 hours; every `/api` route except `/api/health` and `/api/auth/login`
+  needs a valid token, and batch runs and user management need the admin role. Five failed sign-ins in a row lock that
+  username for a minute. Disabling a user or changing their role takes effect immediately. Sign-ins, failures, access
+  denials, user changes, analyses, batch runs and exports go to an audit log that admins can read.
+  Settings: `AUTH_SECRET` (signing key; without it a random key is used and sessions end on restart),
+  `ADMIN_PASSWORD` / `VIEWER_PASSWORD` (seed passwords), `USERS_PATH` (a JSON file to keep users across restarts).
+- **Demo mode** (no backend, for example a static deploy): accounts live in this browser only, with PBKDF2-hashed
+  passwords, and the same screens work. This is for demonstrating the flow, **not real protection**: the app and data
+  are downloaded to the visitor's browser, so anyone can read them with developer tools. Use the backend for real access control.
+
+Auth API:
+
+| Method | Path | Who |
+|---|---|---|
+| POST | `/api/auth/login` | Anyone: `{ username, password }` returns `{ token, expiresAt, user }` |
+| GET | `/api/auth/me` | Signed in (`Authorization: Bearer <token>`) |
+| POST | `/api/audit` | Signed in: records `analysis.view`, `batch.run`, `export` or `logout` |
+| GET / POST | `/api/admin/users` | Admin: list or create users |
+| PATCH | `/api/admin/users/:username` | Admin: `{ role?, disabled? }` (the last active admin is protected) |
+| GET | `/api/admin/audit` | Admin: latest 200 audit events |
+

@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { components, dataset, componentById } from '../lib/engine.js'
 import { NAV } from './SideNav.jsx'
+import { useAuth, canOpen } from '../lib/auth.jsx'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
 
-function buildIndex() {
+function buildIndex(user) {
   const services = components.map((c) => ({
     kind: 'service',
     id: c.component_id,
@@ -24,7 +25,7 @@ function buildIndex() {
       hay: `${ch.change_id} ${ch.component_id} ${svc?.name ?? ''} ${ch.change_type} ${ch.urgency}`.toLowerCase(),
     }
   })
-  const pages = NAV.map((n) => ({ kind: 'page', id: n.id, title: n.label, sub: n.hint, hay: `${n.label} ${n.hint}`.toLowerCase() }))
+  const pages = NAV.filter((n) => canOpen(user, n.id)).map((n) => ({ kind: 'page', id: n.id, title: n.label, sub: n.hint, hay: `${n.label} ${n.hint}`.toLowerCase() }))
   return { services, changes, pages }
 }
 
@@ -44,7 +45,8 @@ export function Search({ onPick }) {
   const [cursor, setCursor] = useState(0)
   const inputRef = useRef(null)
   const wrapRef = useRef(null)
-  const index = useMemo(buildIndex, [])
+  const { user } = useAuth()
+  const index = useMemo(() => buildIndex(user), [user])
 
   const groups = useMemo(() => {
     const query = q.trim().toLowerCase()
