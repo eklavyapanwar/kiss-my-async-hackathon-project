@@ -1,4 +1,5 @@
 import { RiskBadge, ConfidenceMeter } from './RiskBadge.jsx'
+import { RolloutChecklist } from './RolloutChecklist.jsx'
 import { componentById, model } from '../lib/engine.js'
 
 function PathView({ item }) {
@@ -51,10 +52,8 @@ export function DetailPanel({ result, selectedId, onSelect }) {
           <h2 className="h2">{r.component_id} · {r.name}</h2>
           <p className="muted small">{r.domain} · {r.type} · {r.criticality} · {r.owner} · {r.version}</p>
         </div>
-        <Section title="Rollout plan">
-          <ol className="plan">
-            {result.mitigationPlan.map((p) => <li key={p}>{p}</li>)}
-          </ol>
+        <Section title="Rollout checklist">
+          <RolloutChecklist result={result} onSelect={onSelect} />
         </Section>
         {result.affected.length > 0 && (
           <Section title="Most exposed">
@@ -105,7 +104,7 @@ export function DetailPanel({ result, selectedId, onSelect }) {
         <div className="panel-badges">
           <RiskBadge risk={item.risk} />
           <span className={`pill ${item.relation === 'direct' ? 'pill-direct' : ''}`}>{item.relation}</span>
-          <span className="pill">{item.hops} hop{item.hops === 1 ? '' : 's'}</span>
+          <span className="pill" title="Hop: one step along a dependency from the changed service.">{item.hops} hop{item.hops === 1 ? '' : 's'} away</span>
         </div>
         <h2 className="h2">{item.component_id} · {item.name}</h2>
         <p className="muted small">{item.domain} · {item.type} · {item.criticality} · owned by {item.owner}</p>

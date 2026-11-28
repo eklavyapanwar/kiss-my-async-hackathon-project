@@ -6,6 +6,7 @@ import ForceGraph3D from 'react-force-graph-3d'
 import SpriteText from 'three-spritetext'
 import * as THREE from 'three'
 import { model, components, DOMAINS } from '../lib/engine.js'
+import { riskLabel } from '../lib/copy.js'
 
 const RISK_HEX = { High: '#f0517f', Degraded: '#f2a93b', Uncertain: '#8f80f5' }
 const ACCENT = '#38bdf8' // selected path
@@ -87,7 +88,7 @@ function useSize(ref) {
   return size
 }
 
-export default function ImpactGraph3D({ result, hop, selectedId, onSelect }) {
+export default function ImpactGraph3D({ result, hop, selectedId, onSelect, only }) {
   const wrapRef = useRef(null)
   const fgRef = useRef(null)
   const [hoverId, setHoverId] = useState(null)
@@ -134,7 +135,7 @@ export default function ImpactGraph3D({ result, hop, selectedId, onSelect }) {
     fg.cameraPosition({ x: node.x * r, y: node.y * r, z: node.z * r }, node, 1200)
   }, [selectedId, data])
 
-  const isLit = (id) => id === rootId || (affectedById.has(id) && reachedAt(id) <= hop)
+  const isLit = (id) => id === rootId || (affectedById.has(id) && reachedAt(id) <= hop && (!only || only.has(id)))
 
   const nodeObject = (n) => {
     const a = affectedById.get(n.id)
@@ -164,7 +165,7 @@ export default function ImpactGraph3D({ result, hop, selectedId, onSelect }) {
   const linkLit = (l) => {
     const t = typeof l.target === 'object' ? l.target.id : l.target
     const s = typeof l.source === 'object' ? l.source.id : l.source
-    return l.carried && reachedAt(t) <= hop && reachedAt(s) <= hop
+    return l.carried && reachedAt(t) <= hop && reachedAt(s) <= hop && (!only || only.has(t))
   }
 
   const linkColor = (l) => {
@@ -188,7 +189,7 @@ export default function ImpactGraph3D({ result, hop, selectedId, onSelect }) {
         onEngineStop={() => { if (!selectedRef.current) fgRef.current?.zoomToFit(600, 20) }}
         nodeLabel={(n) => {
           const a = affectedById.get(n.id)
-          return `<div class="g3-tip"><b>${n.id} · ${n.name}</b><br/>${n.domain} · ${n.tier}${a ? `<br/><span style="color:${RISK_HEX[a.risk]}">${a.risk} · ${a.relation} · hop ${a.hops}</span>` : n.id === rootId ? '<br/>Changed service' : '<br/>Not affected'}</div>`
+          return `<div class="g3-tip"><b>${n.id} · ${n.name}</b><br/>${n.domain} · ${n.tier}${a ? `<br/><span style="color:${RISK_HEX[a.risk]}">${riskLabel(a.risk)} · ${a.relation} · hop ${a.hops}</span>` : n.id === rootId ? '<br/>Changed service' : '<br/>Not affected'}</div>`
         }}
         nodeThreeObject={nodeObject}
         onNodeHover={(n) => setHoverId(n && isLit(n.id) ? n.id : null)}

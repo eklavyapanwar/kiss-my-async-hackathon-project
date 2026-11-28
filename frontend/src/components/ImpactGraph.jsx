@@ -4,6 +4,9 @@ import '@xyflow/react/dist/style.css'
 import { model, components, tierShort } from '../lib/engine.js'
 import { layoutGraph, layoutByDomain, NODE_W, NODE_H } from '../lib/layout.js'
 import { useRipple } from '../lib/useRipple.js'
+import { riskLabel } from '../lib/copy.js'
+import { FILTERS, filterIds } from '../lib/filters.js'
+import { Info } from './Info.jsx'
 
 // three.js is large; only load it when someone opens the 3D view.
 const ImpactGraph3D = lazy(() => import('./ImpactGraph3D.jsx'))
@@ -42,7 +45,7 @@ const ServiceNode = memo(function ServiceNode({ data }) {
       </div>
       <div className="svc-name" title={comp.name}>{comp.name}</div>
       <div className="svc-meta">
-        {isRoot ? '⚡ Changed service' : lit ? `${risk} · ${relation}` : state === 'pending' ? 'Waiting…' : comp.type}
+        {isRoot ? '⚡ Changed service' : lit ? `${riskLabel(risk)} · ${relation}` : state === 'pending' ? 'Waiting…' : comp.type}
       </div>
       {SIDES.map(([id, pos]) => <Handle key={`s-${id}`} id={`s-${id}`} type="source" position={pos} className="svc-handle" isConnectable={false} />)}
     </div>
@@ -69,7 +72,7 @@ function FitOnChange({ fitKey }) {
   return null
 }
 
-function GraphInner({ result, view, selectedId, onSelect, hop }) {
+function GraphInner({ result, view, selectedId, onSelect, hop, only }) {
   const rootId = result.root.component_id
   const scope = result.contractScope
   const [hoverId, setHoverId] = useState(null)
@@ -145,6 +148,12 @@ function GraphInner({ result, view, selectedId, onSelect, hop }) {
   }, [structure, affectedById, rootId, hop]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hover/selection highlighting is pure CSS keyed on node ids, so hovering never rebuilds nodes.
+  const filterCss = useMemo(() => {
+    if (!only) return ''
+    const sel = [rootId, ...only].map((id) => `.react-flow__node[data-id="${id}"] .svc`).join(',')
+    return `.graph-canvas .react-flow__node-svc .svc { opacity: 0.18; }\n${sel} { opacity: 1; }`
+  }, [only, rootId])
+
   const focusCss = useMemo(() => {
     if (!focused) return ''
     const sel = (ids) => ids.map((id) => `.react-flow__node[data-id="${id}"] .svc`).join(',')
@@ -168,6 +177,7 @@ function GraphInner({ result, view, selectedId, onSelect, hop }) {
     let opacity = view === 'full' ? 0 : 0.5
     if (lit) opacity = 0.9
     if (focused && !onFocus) opacity = Math.min(opacity, 0.12)
+    if (only && !focused && !only.has(e.target)) opacity = Math.min(opacity, 0.08)
     const [sh, th] = sidesFor(structure.pos.get(e.source), structure.pos.get(e.target))
     return {
       id: e.id,
@@ -188,11 +198,11 @@ function GraphInner({ result, view, selectedId, onSelect, hop }) {
       markerEnd: { type: MarkerType.ArrowClosed, color, width: 14, height: 14 },
       zIndex: onFocus ? 10 : lit ? 5 : 0,
     }
-  }), [structure, focusEdges, pathEdges, focused, view, hop]) // eslint-disable-line react-hooks/exhaustive-deps
+  }), [structure, focusEdges, pathEdges, focused, view, hop, only]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
-    {focusCss && <style>{focusCss}</style>}
+    {(filterCss || focusCss) && <style>{filterCss + '\n' + focusCss}</style>}
     <ReactFlow
       nodes={nodes}
       edges={edges}
@@ -260,16 +270,24 @@ function Playback({ ripple, maxDepth, hitByHop, total }) {
         ))}
       </div>
       <span className="playback-status" aria-live="polite">
-        {shown === 0 ? 'Change applied' : `Hop ${shown} of ${maxDepth}`} · <strong>{hitSoFar}</strong>/{total} hit
+        {shown === 0 ? 'Change applied' : `Hop ${shown} of ${maxDepth}`} <Info term="hop" /> · <strong>{hitSoFar}</strong>/{total} hit
       </span>
     </div>
   )
 }
 
 export function ImpactGraph(props) {
-  const { result, view, onView } = props
+  const { result, view, onView, filter, onFilter } = props
   const maxDepth = result.summary.maxDepth
   const ripple = useRipple(maxDepth, `${result.change.component_id}|${result.change.change_type}|${result.change.urgency}`)
+  const only = useMemo(() => filterIds(result, filter), [result, filter])
+  const { play } = ripple
+  // The demo tour asks the map to replay the ripple.
+  useEffect(() => {
+    const onTour = () => play(true)
+    window.addEventListener('bib:replay', onTour)
+    return () => window.removeEventListener('bib:replay', onTour)
+  }, [play])
   const hitByHop = useMemo(() => {
     const arr = Array(maxDepth + 1).fill(0)
     for (const a of result.affected) arr[a.hops]++
@@ -282,6 +300,11 @@ export function ImpactGraph(props) {
         <div className="graph-title">
           <h2 className="h2">Impact map</h2>
           <p className="muted small">Watch the change ripple from provider to consumer. Hover a service to trace its path; click to pin it.</p>
+          {only && (
+            <button type="button" className="filter-pill" onClick={() => onFilter(null)} aria-label="Clear filter">
+              Showing {only.size} · {FILTERS[filter].label} <span aria-hidden="true">✕</span>
+            </button>
+          )}
         </div>
         <div className="seg seg-sm" role="group" aria-label="Graph view">
           <button type="button" aria-pressed={view === 'full'} className={`seg-btn ${view === 'full' ? 'seg-on' : ''}`} onClick={() => onView('full')}>
@@ -304,6 +327,7 @@ export function ImpactGraph(props) {
               hop={result.affected.length ? ripple.hop : Infinity}
               selectedId={props.selectedId}
               onSelect={props.onSelect}
+              only={only}
             />
           </Suspense>
         ) : result.affected.length === 0 && view === 'impact' ? (
@@ -318,7 +342,7 @@ export function ImpactGraph(props) {
           </div>
         ) : (
           <ReactFlowProvider>
-            <GraphInner {...props} hop={result.affected.length ? ripple.hop : Infinity} />
+            <GraphInner {...props} only={only} hop={result.affected.length ? ripple.hop : Infinity} />
           </ReactFlowProvider>
         )}
         {result.affected.length === 0 && view !== 'impact' && (
@@ -329,8 +353,8 @@ export function ImpactGraph(props) {
         <div className="graph-legend" aria-label="Legend">
           <span className="legend-item"><span className="dot3 dot3-root" />Changed</span>
           <span className="legend-item"><span className="dot3 bg-high" />High</span>
-          <span className="legend-item"><span className="dot3 bg-degraded" />Degraded</span>
-          <span className="legend-item"><span className="dot3 bg-uncertain" />Uncertain</span>
+          <span className="legend-item"><span className="dot3 bg-degraded" />{riskLabel('Degraded')}</span>
+          <span className="legend-item"><span className="dot3 bg-uncertain" />{riskLabel('Uncertain')}</span>
           <span className="legend-item"><span className="dot3 dot3-idle" />Not affected</span>
           <span className="legend-item"><span className="dot3 dot3-path" />Selected path</span>
           <span className="legend-hint muted">Drag to orbit · scroll to zoom · click a service for details</span>
@@ -339,8 +363,8 @@ export function ImpactGraph(props) {
         <div className="graph-legend" aria-label="Legend">
           <span className="legend-item"><span className="swatch swatch-root" />Changed</span>
           <span className="legend-item"><span className="swatch swatch-high" />High</span>
-          <span className="legend-item"><span className="swatch swatch-degraded" />Degraded</span>
-          <span className="legend-item"><span className="swatch swatch-uncertain" />Uncertain (dashed)</span>
+          <span className="legend-item"><span className="swatch swatch-degraded" />{riskLabel('Degraded')}</span>
+          <span className="legend-item"><span className="swatch swatch-uncertain" />{riskLabel('Uncertain')} (dashed)</span>
           <span className="legend-item"><span className="swatch swatch-safe" />Not affected</span>
           <span className="legend-hint muted">Scroll to zoom · drag to pan</span>
         </div>

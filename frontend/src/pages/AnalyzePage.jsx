@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChangePicker } from '../components/ChangePicker.jsx'
 import { SummaryStrip } from '../components/SummaryStrip.jsx'
 import { ImpactGraph } from '../components/ImpactGraph.jsx'
@@ -6,6 +6,8 @@ import { DetailPanel } from '../components/DetailPanel.jsx'
 import { RiskTable } from '../components/RiskTable.jsx'
 import { ExportMenu } from '../components/ExportMenu.jsx'
 import { Hero } from '../components/Hero.jsx'
+import { Verdict, firstFix } from '../components/Verdict.jsx'
+import { Tour } from '../components/Tour.jsx'
 import { model, analyzeChange, changeById, dataset, runBenchmark, DRAMATIC } from '../lib/engine.js'
 
 function changeFromParams(params) {
@@ -32,22 +34,44 @@ function AnalysisView({ result }) {
   // Default selection: the change itself (overview + rollout plan).
   const [selectedId, setSelectedId] = useState(null)
   const [view, setView] = useState('full')
+  // Shared filter: the summary cards, the map and the table all narrow to the same services.
+  const [filter, setFilter] = useState(null)
   const select = (id) => setSelectedId((cur) => (id === cur ? null : id))
+
+  // The demo tour asks for the recommended first service to be selected.
+  useEffect(() => {
+    const onTour = () => setSelectedId(firstFix(result)?.component_id ?? null)
+    window.addEventListener('bib:select-first', onTour)
+    return () => window.removeEventListener('bib:select-first', onTour)
+  }, [result])
 
   return (
     <>
-      <SummaryStrip result={result} />
+      <Verdict result={result} onSelect={setSelectedId} />
+      <SummaryStrip result={result} filter={filter} onFilter={setFilter} />
       <div className="workspace">
-        <ImpactGraph result={result} view={view} onView={setView} selectedId={selectedId} onSelect={select} />
+        <ImpactGraph result={result} view={view} onView={setView} selectedId={selectedId} onSelect={select} filter={filter} onFilter={setFilter} />
         <DetailPanel result={result} selectedId={selectedId} onSelect={setSelectedId} />
       </div>
-      <RiskTable result={result} selectedId={selectedId} onSelect={select} />
+      <RiskTable result={result} selectedId={selectedId} onSelect={select} filter={filter} onFilter={setFilter} />
     </>
   )
 }
 
+const HERO_KEY = 'bib.heroCompact'
+const readCompact = () => {
+  try { return localStorage.getItem(HERO_KEY) === '1' } catch { return false }
+}
+const writeCompact = (v) => {
+  try { localStorage.setItem(HERO_KEY, v ? '1' : '0') } catch { /* storage unavailable */ }
+}
+
 export function AnalyzePage({ params, navigate }) {
   const { mode, change } = changeFromParams(params)
+  // The big intro banner shrinks to a slim bar once someone has run a scenario.
+  const [compact, setCompact] = useState(readCompact)
+  const [touring, setTouring] = useState(false)
+  const collapse = () => { setCompact(true); writeCompact(true) }
 
   const key = `${change.change_id}|${change.component_id}|${change.change_type}|${change.urgency}`
   // Recompute only when the change itself changes (params create a new object every render).
@@ -59,8 +83,8 @@ export function AnalyzePage({ params, navigate }) {
     }
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const goPractice = (id) => navigate('analyze', { change: id }, { replace: true })
-  const goWhatIf = (c) => navigate('analyze', { c: c.component_id, t: c.change_type, u: c.urgency }, { replace: true })
+  const goPractice = (id) => { collapse(); navigate('analyze', { change: id }, { replace: true }) }
+  const goWhatIf = (c) => { collapse(); navigate('analyze', { c: c.component_id, t: c.change_type, u: c.urgency }, { replace: true }) }
   const setMode = (m) => {
     if (m === mode) return
     if (m === 'whatif') goWhatIf({ component_id: change.component_id, change_type: change.change_type, urgency: change.urgency ?? 'Planned' })
@@ -80,7 +104,14 @@ export function AnalyzePage({ params, navigate }) {
 
   return (
     <main className="page">
-      <Hero onSimulate={simulate} benchmark={bench} />
+      <Hero
+        onSimulate={simulate}
+        onTour={() => setTouring(true)}
+        benchmark={bench}
+        compact={compact}
+        onExpand={() => { setCompact(false); writeCompact(false) }}
+      />
+      {touring && <Tour onClose={() => setTouring(false)} />}
       <div className="picker-row">
         <ChangePicker mode={mode} change={change} onPractice={goPractice} onWhatIf={goWhatIf} onMode={setMode} />
         {outcome.result && <ExportMenu result={outcome.result} />}

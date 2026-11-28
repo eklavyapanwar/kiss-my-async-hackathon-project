@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { RiskBadge, ConfidenceMeter } from './RiskBadge.jsx'
 import { RISKS, RISK_RANK } from '../lib/engine.js'
+import { riskLabel } from '../lib/copy.js'
+import { FILTERS } from '../lib/filters.js'
 
 const TIER = { 'Tier 0': 0, 'Tier 1': 1, 'Tier 2': 2 }
 const COLUMNS = [
@@ -13,12 +15,14 @@ const COLUMNS = [
   ['owner', 'Owner', (a, b) => String(a.owner).localeCompare(String(b.owner))],
 ]
 
-export function RiskTable({ result, selectedId, onSelect }) {
-  const [filter, setFilter] = useState('All')
+export function RiskTable({ result, selectedId, onSelect, filter: shared, onFilter }) {
+  // The filter is shared with the summary cards and the map.
+  const filter = shared ?? 'All'
+  const setFilter = (f) => onFilter(f === 'All' ? null : f)
   const [sort, setSort] = useState(null)
 
   const rows = useMemo(() => {
-    let r = filter === 'All' ? result.affected : result.affected.filter((a) => a.risk === filter)
+    let r = filter === 'All' ? result.affected : result.affected.filter(FILTERS[filter].test)
     if (sort) {
       const col = COLUMNS.find((c) => c[0] === sort.key)
       r = [...r].sort((a, b) => col[2](a, b) * sort.dir)
@@ -36,9 +40,14 @@ export function RiskTable({ result, selectedId, onSelect }) {
         <div className="chips" role="group" aria-label="Filter by risk">
           {['All', ...RISKS].map((r) => (
             <button key={r} type="button" aria-pressed={filter === r} className={`chip ${filter === r ? 'chip-on' : ''} ${r !== 'All' ? `chip-${r.toLowerCase()}` : ''}`} onClick={() => setFilter(r)}>
-              {r} {r === 'All' ? result.affected.length : result.summary.byRisk[r]}
+              {r === 'All' ? 'All' : riskLabel(r)} {r === 'All' ? result.affected.length : result.summary.byRisk[r]}
             </button>
           ))}
+          {(filter === 'Tier0' || filter === 'Direct') && (
+            <button type="button" aria-pressed="true" className="chip chip-on" onClick={() => setFilter('All')}>
+              {FILTERS[filter].label} {rows.length} ✕
+            </button>
+          )}
         </div>
       </div>
       {result.affected.length === 0 ? (

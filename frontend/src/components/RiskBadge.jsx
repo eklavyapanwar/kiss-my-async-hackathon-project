@@ -1,9 +1,11 @@
+import { riskLabel, GLOSSARY } from '../lib/copy.js'
+
 export function RiskBadge({ risk, size = 'md' }) {
   if (!risk) return <span className={`badge badge-safe badge-${size}`}>Not affected</span>
   return (
-    <span className={`badge badge-${risk.toLowerCase()} badge-${size}`}>
+    <span className={`badge badge-${risk.toLowerCase()} badge-${size}`} title={GLOSSARY[risk]}>
       <span className="badge-dot" aria-hidden="true" />
-      {risk}
+      {riskLabel(risk)}
     </span>
   )
 }
