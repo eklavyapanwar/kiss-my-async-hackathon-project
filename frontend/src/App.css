@@ -27,10 +27,13 @@
   flex-shrink: 0;
 }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; gap: 3px; }
-.brand-name { display: flex; align-items: flex-end; gap: 2px; }
-.brand-name strong { font-size: 18px; letter-spacing: -0.02em; line-height: 1; }
-.brand-mark { height: 26px; width: 36px; flex-shrink: 0; overflow: visible; margin: 0 0 2px 1px; }
-.brand-q { font: 700 26px var(--font-sans); fill: currentColor; }
+.brand-name { font-size: 18px; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
+.brand-q {
+  display: inline-block;
+  margin-left: -0.17em;
+  transform: rotate(40deg);
+  transform-origin: 40% 76%; /* pivot on the dot, so it stays touching the k */
+}
 .brand-sub { font-size: 11.5px; color: var(--text-3); }
 
 .tabs { display: flex; gap: 2px; margin-right: auto; overflow-x: auto; scrollbar-width: none; }

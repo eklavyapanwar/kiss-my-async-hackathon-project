@@ -10,15 +10,11 @@ export function TopBar({ page, onNavigate, theme, onToggleTheme }) {
     <header className="topbar">
       <a className="brand" href="#/analyze" aria-label="WillItBreak? home">
         <span className="brand-text">
-          <span className="brand-name">
-            <strong>WillItBreak</strong>
-            {/* The question mark has tipped over and is lying on the ground. */}
-            <svg className="brand-mark" viewBox="0 0 30 22" aria-hidden="true">
-              <text className="brand-q" transform="translate(4 26.2) rotate(90)" x="-18.5" y="0">?</text>
-              <path d="M27 14 l2.4 -1.6 M27.8 17.8 l2.8 -.3" stroke="currentColor" strokeOpacity=".4" strokeWidth="1.1" strokeLinecap="round" />
-              <line x1="0" y1="21" x2="30" y2="21" stroke="currentColor" strokeOpacity=".3" strokeWidth="1.1" strokeLinecap="round" />
-            </svg>
-          </span>
+          <strong className="brand-name">
+            WillItBreak
+            {/* The question mark is tipping over, its foot resting on the end of the k. */}
+            <span className="brand-q" aria-hidden="true">?</span>
+          </strong>
           <span className="brand-sub">Change impact for 60 services</span>
         </span>
       </a>
