@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo } from 'react'
 import { ReactFlow, Background, Controls, MiniMap, Handle, Position, MarkerType, useReactFlow, ReactFlowProvider } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { model, components, tierShort } from '../lib/engine.js'
-import { layoutGraph } from '../lib/layout.js'
+import { layoutGraph, layoutByDomain, NODE_W } from '../lib/layout.js'
 
 const RISK_VAR = { High: 'var(--high)', Degraded: 'var(--degraded)', Uncertain: 'var(--uncertain)' }
 
@@ -31,12 +31,16 @@ const ServiceNode = memo(function ServiceNode({ data }) {
   )
 })
 
-const nodeTypes = { svc: ServiceNode }
+function LaneNode({ data }) {
+  return <div className="lane" style={{ width: NODE_W }}>{data.label}</div>
+}
+
+const nodeTypes = { svc: ServiceNode, lane: LaneNode }
 
 function FitOnChange({ fitKey }) {
   const { fitView } = useReactFlow()
   useEffect(() => {
-    const t = setTimeout(() => fitView({ padding: 0.15, duration: 350 }), 30)
+    const t = setTimeout(() => fitView({ padding: 0.12, duration: 300 }), 120)
     return () => clearTimeout(t)
   }, [fitKey, fitView])
   return null
@@ -64,8 +68,11 @@ function GraphInner({ result, view, selectedId, onSelect }) {
         blocked: e.provider_id === rootId && scope !== 'ALL' && e.contract_type !== scope,
       }))
     const edges = view === 'full' ? rawEdges : rawEdges.filter((e) => !e.blocked)
-    const pos = layoutGraph(ids, edges, { rootId })
-    return { ids, edges, pos }
+    if (view === 'full') {
+      const { pos, domains, colWidth } = layoutByDomain(components)
+      return { ids, edges, pos, lanes: domains.map((d, i) => ({ d, x: i * colWidth })) }
+    }
+    return { ids, edges, pos: layoutGraph(ids, edges, { rootId }), lanes: [] }
   }, [result, view, rootId, scope])
 
   const pathEdges = useMemo(() => new Set(result.affected.flatMap((a) => a.edges.map((e) => e.edge_id))), [result])
@@ -73,7 +80,16 @@ function GraphInner({ result, view, selectedId, onSelect }) {
   const selectedEdges = useMemo(() => new Set(selected?.edges.map((e) => e.edge_id) ?? []), [selected])
   const selectedNodes = useMemo(() => new Set(selected?.path ?? []), [selected])
 
-  const nodes = useMemo(() => structure.ids.map((id) => {
+  const nodes = useMemo(() => [
+    ...structure.lanes.map((l) => ({
+      id: `lane-${l.d}`,
+      type: 'lane',
+      position: { x: l.x, y: 0 },
+      data: { label: l.d },
+      draggable: false,
+      selectable: false,
+    })),
+    ...structure.ids.map((id) => {
     const a = affectedById.get(id)
     return {
       id,
@@ -90,7 +106,7 @@ function GraphInner({ result, view, selectedId, onSelect }) {
       },
       draggable: false,
     }
-  }), [structure, affectedById, rootId, view, selectedId, selected, selectedNodes])
+  })], [structure, affectedById, rootId, view, selectedId, selected, selectedNodes])
 
   const edges = useMemo(() => structure.edges.map((e) => {
     const onSel = selectedEdges.has(e.id)
@@ -102,13 +118,12 @@ function GraphInner({ result, view, selectedId, onSelect }) {
       source: e.source,
       target: e.target,
       animated: onSel,
-      label: onSel ? `${e.dep.contract_type} · ${e.dep.strength ?? '?'}/${e.dep.evidence ?? '?'}` : undefined,
       className: `edge ${onSel ? 'edge-selected' : ''} ${e.blocked ? 'edge-blocked' : ''}`,
       style: {
         stroke: color,
         strokeWidth: onSel ? 2.6 : onAny ? 1.6 : 1,
         strokeDasharray: e.dep.risk === 'Uncertain' ? '5 4' : undefined,
-        opacity: faded ? 0.28 : onAny || view === 'impact' ? 1 : 0.55,
+        opacity: faded ? 0.22 : onAny || view === 'impact' ? 1 : 0.3,
       },
       markerEnd: { type: MarkerType.ArrowClosed, color, width: 16, height: 16 },
       zIndex: onSel ? 10 : 0,
@@ -120,7 +135,7 @@ function GraphInner({ result, view, selectedId, onSelect }) {
       nodes={nodes}
       edges={edges}
       nodeTypes={nodeTypes}
-      onNodeClick={(_, n) => onSelect(n.id)}
+      onNodeClick={(_, n) => n.type === 'svc' && onSelect(n.id)}
       onPaneClick={() => onSelect(null)}
       nodesDraggable={false}
       nodesConnectable={false}
@@ -137,7 +152,7 @@ function GraphInner({ result, view, selectedId, onSelect }) {
         <MiniMap
           pannable
           zoomable
-          nodeColor={(n) => (n.data.isRoot ? 'var(--root)' : RISK_VAR[n.data.risk] ?? 'var(--surface-3)')}
+          nodeColor={(n) => (n.type === 'lane' ? 'transparent' : n.data.isRoot ? 'var(--root)' : RISK_VAR[n.data.risk] ?? 'var(--surface-3)')}
           maskColor="rgba(120,130,150,0.12)"
         />
       )}

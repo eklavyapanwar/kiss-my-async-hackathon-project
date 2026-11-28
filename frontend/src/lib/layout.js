@@ -22,3 +22,15 @@ export function layoutGraph(nodeIds, edges, { rankdir = 'LR', rootId } = {}) {
   }
   return pos
 }
+
+// Full map: one column per domain, so 60 services read as a tidy grid instead of a tall tree.
+export function layoutByDomain(comps, { colGap = 56, rowGap = 18 } = {}) {
+  const domains = [...new Set(comps.map((c) => c.domain))]
+  const pos = new Map()
+  domains.forEach((d, col) => {
+    comps.filter((c) => c.domain === d).forEach((c, row) => {
+      pos.set(c.component_id, { x: col * (NODE_W + colGap), y: 34 + row * (NODE_H + rowGap) })
+    })
+  })
+  return { pos, domains, colWidth: NODE_W + colGap }
+}
