@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { TopBar } from './components/TopBar.jsx'
+import { SideNav } from './components/SideNav.jsx'
 import { AnalyzePage } from './pages/AnalyzePage.jsx'
 import { BatchPage } from './pages/BatchPage.jsx'
 import { BenchmarkPage } from './pages/BenchmarkPage.jsx'
@@ -20,6 +21,8 @@ function initialTheme() {
 function App() {
   const [route, navigate] = useHashRoute()
   const [theme, setTheme] = useState(initialTheme)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -37,8 +40,9 @@ function App() {
   const page = ['analyze', 'batch', 'benchmark', 'how'].includes(route.page) ? route.page : 'analyze'
 
   return (
-    <div className="app">
-      <TopBar page={page} onNavigate={(p) => navigate(p)} theme={theme} onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))} />
+    <div className={`app ${menuOpen ? 'menu-open' : ''}`}>
+      <TopBar menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((o) => !o)} theme={theme} onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))} />
+      <SideNav page={page} open={menuOpen} onClose={closeMenu} onNavigate={(p) => navigate(p)} />
       {page === 'analyze' && <AnalyzePage params={route.params} navigate={navigate} />}
       {page === 'batch' && <BatchPage navigate={navigate} />}
       {page === 'benchmark' && <BenchmarkPage navigate={navigate} />}
