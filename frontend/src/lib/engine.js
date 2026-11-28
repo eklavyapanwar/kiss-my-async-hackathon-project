@@ -27,3 +27,17 @@ export const RISK_COPY = {
 }
 
 export const tierShort = (t) => (t ? t.replace('Tier ', 'T') : '?')
+
+// The most dramatic what-if scenarios, for the one-click "simulate a breaking change" demo.
+export const DRAMATIC = (() => {
+  const all = []
+  for (const c of components) {
+    for (const t of TYPE_ORDER) {
+      const r = analyzeChange(model, { component_id: c.component_id, change_type: t, urgency: 'Emergency' })
+      if (r.summary.affectedCount >= 4) all.push({ component_id: c.component_id, change_type: t, score: r.summary.exposureScore })
+    }
+  }
+  all.sort((a, b) => b.score - a.score)
+  const seen = new Set()
+  return all.filter((s) => !seen.has(s.component_id) && seen.add(s.component_id)).slice(0, 10)
+})()
