@@ -1,22 +1,30 @@
-import { memo, useEffect, useMemo } from 'react'
-import { ReactFlow, Background, Controls, MiniMap, Handle, Position, MarkerType, useReactFlow, ReactFlowProvider } from '@xyflow/react'
+import { memo, useEffect, useMemo, useState } from 'react'
+import { ReactFlow, Background, BackgroundVariant, Controls, MiniMap, Handle, Position, MarkerType, useReactFlow, ReactFlowProvider } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { model, components, tierShort } from '../lib/engine.js'
 import { layoutGraph, layoutByDomain, NODE_W } from '../lib/layout.js'
+import { useRipple } from '../lib/useRipple.js'
 
 const RISK_VAR = { High: 'var(--high)', Degraded: 'var(--degraded)', Uncertain: 'var(--uncertain)' }
+const DOMAIN_ICON = { Identity: '🔐', Commerce: '🛒', Fulfillment: '📦', Billing: '💳', Analytics: '📊', Platform: '🧱' }
 
 const ServiceNode = memo(function ServiceNode({ data }) {
-  const { comp, risk, isRoot, relation, dim, selected, onPath } = data
+  const { comp, risk, isRoot, relation, state, focus } = data
+  // state: root | lit | fresh (lit this hop) | pending (will be hit later) | safe
+  const lit = state === 'lit' || state === 'fresh'
   const cls = [
     'svc',
-    isRoot ? 'svc-root' : risk ? `svc-${risk.toLowerCase()}` : 'svc-safe',
-    dim ? 'svc-dim' : '',
-    selected ? 'svc-selected' : '',
-    onPath ? 'svc-onpath' : '',
+    isRoot ? 'svc-root' : lit ? `svc-${risk.toLowerCase()}` : 'svc-safe',
+    state === 'fresh' ? 'svc-fresh' : '',
+    state === 'pending' ? 'svc-pending' : '',
+    state === 'safe' ? 'svc-dim' : '',
+    focus === 'self' ? 'svc-selected' : '',
+    focus === 'path' ? 'svc-onpath' : '',
+    focus === 'faded' ? 'svc-faded' : '',
   ].join(' ')
   return (
     <div className={cls}>
+      {isRoot && <span className="svc-pulse" aria-hidden="true" />}
       <Handle type="target" position={Position.Left} className="svc-handle" isConnectable={false} />
       <div className="svc-top">
         <span className="svc-id">{comp.component_id}</span>
@@ -24,7 +32,7 @@ const ServiceNode = memo(function ServiceNode({ data }) {
       </div>
       <div className="svc-name" title={comp.name}>{comp.name}</div>
       <div className="svc-meta">
-        {isRoot ? 'Changed service' : risk ? `${risk} · ${relation}` : comp.domain}
+        {isRoot ? '⚡ Changed service' : lit ? `${risk} · ${relation}` : state === 'pending' ? 'Waiting…' : comp.type}
       </div>
       <Handle type="source" position={Position.Right} className="svc-handle" isConnectable={false} />
     </div>
@@ -32,7 +40,12 @@ const ServiceNode = memo(function ServiceNode({ data }) {
 })
 
 function LaneNode({ data }) {
-  return <div className="lane" style={{ width: NODE_W }}>{data.label}</div>
+  return (
+    <div className={`lane ${data.hit ? 'lane-hit' : ''}`} style={{ width: NODE_W, height: data.height }}>
+      <span className="lane-title"><span aria-hidden="true">{DOMAIN_ICON[data.label] ?? '•'}</span> {data.label}</span>
+      {data.hit > 0 && <span className="lane-count">{data.hit} hit</span>}
+    </div>
+  )
 }
 
 const nodeTypes = { svc: ServiceNode, lane: LaneNode }
@@ -40,15 +53,16 @@ const nodeTypes = { svc: ServiceNode, lane: LaneNode }
 function FitOnChange({ fitKey }) {
   const { fitView } = useReactFlow()
   useEffect(() => {
-    const t = setTimeout(() => fitView({ padding: 0.12, duration: 300 }), 120)
+    const t = setTimeout(() => fitView({ padding: 0.08, duration: 400 }), 120)
     return () => clearTimeout(t)
   }, [fitKey, fitView])
   return null
 }
 
-function GraphInner({ result, view, selectedId, onSelect }) {
+function GraphInner({ result, view, selectedId, onSelect, hop }) {
   const rootId = result.root.component_id
   const scope = result.contractScope
+  const [hoverId, setHoverId] = useState(null)
   const affectedById = useMemo(() => new Map(result.affected.map((a) => [a.component_id, a])), [result])
 
   // Structure (which nodes and edges, and where) only depends on the change and the view.
@@ -67,68 +81,81 @@ function GraphInner({ result, view, selectedId, onSelect }) {
         // R2: a first-hop edge on an unbroken contract does not carry this change.
         blocked: e.provider_id === rootId && scope !== 'ALL' && e.contract_type !== scope,
       }))
-    const edges = view === 'full' ? rawEdges : rawEdges.filter((e) => !e.blocked)
     if (view === 'full') {
-      const { pos, domains, colWidth } = layoutByDomain(components)
-      return { ids, edges, pos, lanes: domains.map((d, i) => ({ d, x: i * colWidth })) }
+      const { pos, domains, colWidth, height } = layoutByDomain(components)
+      return { ids, edges: rawEdges, pos, lanes: domains.map((d, i) => ({ d, x: i * colWidth, height })) }
     }
+    const edges = rawEdges.filter((e) => !e.blocked)
     return { ids, edges, pos: layoutGraph(ids, edges, { rootId }), lanes: [] }
   }, [result, view, rootId, scope])
 
+  // When was each node reached? Root at 0, affected at their BFS hop.
+  const reachedAt = (id) => (id === rootId ? 0 : affectedById.get(id)?.hops ?? Infinity)
   const pathEdges = useMemo(() => new Set(result.affected.flatMap((a) => a.edges.map((e) => e.edge_id))), [result])
-  const selected = affectedById.get(selectedId)
-  const selectedEdges = useMemo(() => new Set(selected?.edges.map((e) => e.edge_id) ?? []), [selected])
-  const selectedNodes = useMemo(() => new Set(selected?.path ?? []), [selected])
 
-  const nodes = useMemo(() => [
-    ...structure.lanes.map((l) => ({
-      id: `lane-${l.d}`,
-      type: 'lane',
-      position: { x: l.x, y: 0 },
-      data: { label: l.d },
-      draggable: false,
-      selectable: false,
-    })),
-    ...structure.ids.map((id) => {
-    const a = affectedById.get(id)
-    return {
-      id,
-      type: 'svc',
-      position: structure.pos.get(id),
-      data: {
-        comp: model.components.get(id),
-        risk: a?.risk ?? null,
-        relation: a?.relation,
-        isRoot: id === rootId,
-        dim: view === 'full' && !a && id !== rootId,
-        selected: id === selectedId,
-        onPath: selected ? selectedNodes.has(id) : false,
-      },
-      draggable: false,
-    }
-  })], [structure, affectedById, rootId, view, selectedId, selected, selectedNodes])
+  // Hover wins over selection for highlighting, so judges can sweep the mouse over the map.
+  const focusId = hoverId ?? selectedId
+  const focused = affectedById.get(focusId)
+  const focusEdges = useMemo(() => new Set(focused?.edges.map((e) => e.edge_id) ?? []), [focused])
+  const focusNodes = useMemo(() => new Set(focused?.path ?? []), [focused])
+
+  const nodes = useMemo(() => {
+    const laneHits = {}
+    for (const a of result.affected) if (a.hops <= hop) laneHits[a.domain] = (laneHits[a.domain] ?? 0) + 1
+    return [
+      ...structure.lanes.map((l) => ({
+        id: `lane-${l.d}`,
+        type: 'lane',
+        position: { x: l.x - 8, y: -6 },
+        data: { label: l.d, hit: laneHits[l.d] ?? 0, height: l.height },
+        draggable: false,
+        selectable: false,
+        zIndex: -1,
+      })),
+      ...structure.ids.map((id) => {
+        const a = affectedById.get(id)
+        const at = reachedAt(id)
+        const state = id === rootId ? 'root' : !a ? 'safe' : at > hop ? 'pending' : at === hop ? 'fresh' : 'lit'
+        const focus = !focused ? null : id === focusId ? 'self' : focusNodes.has(id) ? 'path' : 'faded'
+        return {
+          id,
+          type: 'svc',
+          position: structure.pos.get(id),
+          data: { comp: model.components.get(id), risk: a?.risk ?? null, relation: a?.relation, isRoot: id === rootId, state, focus },
+          draggable: false,
+        }
+      }),
+    ]
+  }, [structure, affectedById, rootId, hop, focused, focusId, focusNodes]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const edges = useMemo(() => structure.edges.map((e) => {
-    const onSel = selectedEdges.has(e.id)
-    const onAny = pathEdges.has(e.id)
-    const color = onSel || onAny ? RISK_VAR[e.dep.risk] : 'var(--edge-muted)'
-    const faded = selected && !onSel
+    const onFocus = focusEdges.has(e.id)
+    const onPath = pathEdges.has(e.id)
+    const tgtAt = reachedAt(e.target)
+    const srcAt = reachedAt(e.source)
+    const lit = onPath && tgtAt <= hop && srcAt <= hop
+    const travelling = lit && tgtAt === hop
+    const color = lit || onFocus ? RISK_VAR[e.dep.risk] : 'var(--edge-muted)'
+    let opacity = view === 'full' ? 0.18 : 0.5
+    if (lit) opacity = 1
+    if (focused && !onFocus) opacity = Math.min(opacity, 0.12)
     return {
       id: e.id,
       source: e.source,
       target: e.target,
-      animated: onSel,
-      className: `edge ${onSel ? 'edge-selected' : ''} ${e.blocked ? 'edge-blocked' : ''}`,
+      animated: onFocus || travelling,
       style: {
         stroke: color,
-        strokeWidth: onSel ? 2.6 : onAny ? 1.6 : 1,
-        strokeDasharray: e.dep.risk === 'Uncertain' ? '5 4' : undefined,
-        opacity: faded ? 0.22 : onAny || view === 'impact' ? 1 : 0.3,
+        strokeWidth: onFocus ? 3 : travelling ? 2.6 : lit ? 1.8 : 1,
+        strokeDasharray: e.dep.risk === 'Uncertain' && !(onFocus || travelling) ? '5 4' : undefined,
+        opacity,
+        transition: 'opacity 300ms, stroke 300ms, stroke-width 300ms',
+        filter: travelling || onFocus ? `drop-shadow(0 0 4px ${RISK_VAR[e.dep.risk]})` : undefined,
       },
-      markerEnd: { type: MarkerType.ArrowClosed, color, width: 16, height: 16 },
-      zIndex: onSel ? 10 : 0,
+      markerEnd: { type: MarkerType.ArrowClosed, color, width: 14, height: 14 },
+      zIndex: onFocus ? 10 : lit ? 5 : 0,
     }
-  }), [structure, selectedEdges, pathEdges, selected, view])
+  }), [structure, focusEdges, pathEdges, focused, view, hop]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <ReactFlow
@@ -136,49 +163,102 @@ function GraphInner({ result, view, selectedId, onSelect }) {
       edges={edges}
       nodeTypes={nodeTypes}
       onNodeClick={(_, n) => n.type === 'svc' && onSelect(n.id)}
+      onNodeMouseEnter={(_, n) => n.type === 'svc' && affectedById.has(n.id) && setHoverId(n.id)}
+      onNodeMouseLeave={() => setHoverId(null)}
       onPaneClick={() => onSelect(null)}
       nodesDraggable={false}
       nodesConnectable={false}
       elementsSelectable={false}
       fitView
+      fitViewOptions={{ padding: 0.08 }}
       minZoom={0.15}
       maxZoom={1.75}
       proOptions={{ hideAttribution: true }}
     >
       <FitOnChange fitKey={`${result.change.component_id}|${result.change.change_type}|${view}`} />
-      <Background gap={22} size={1} color="var(--border)" />
+      <Background variant={BackgroundVariant.Dots} gap={20} size={1.4} color="var(--border-strong)" />
       <Controls showInteractive={false} position="bottom-left" />
-      {view === 'full' && (
-        <MiniMap
-          pannable
-          zoomable
-          nodeColor={(n) => (n.type === 'lane' ? 'transparent' : n.data.isRoot ? 'var(--root)' : RISK_VAR[n.data.risk] ?? 'var(--surface-3)')}
-          maskColor="rgba(120,130,150,0.12)"
-        />
-      )}
+      <MiniMap
+        pannable
+        zoomable
+        nodeColor={(n) => (n.type === 'lane' ? 'transparent' : n.data.isRoot ? 'var(--root)' : (n.data.state === 'lit' || n.data.state === 'fresh') ? RISK_VAR[n.data.risk] : 'var(--surface-3)')}
+        maskColor="rgba(120,130,150,0.12)"
+      />
     </ReactFlow>
+  )
+}
+
+function Playback({ ripple, maxDepth, hitByHop, total }) {
+  const { hop, playing, play, pause, seek } = ripple
+  const shown = Math.min(hop, maxDepth)
+  const hitSoFar = hitByHop.slice(1, shown + 1).reduce((s, n) => s + n, 0)
+  const done = hop >= maxDepth
+  return (
+    <div className="playback">
+      <button
+        type="button"
+        className="play-btn"
+        onClick={() => (playing ? pause() : play(done))}
+        aria-label={playing ? 'Pause ripple' : done ? 'Replay ripple' : 'Play ripple'}
+      >
+        {playing ? (
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" /><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" /></svg>
+        ) : done ? (
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        ) : (
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" /></svg>
+        )}
+        <span>{playing ? 'Pause' : done ? 'Replay' : 'Play ripple'}</span>
+      </button>
+      <div className="hops" role="group" aria-label="Jump to hop">
+        {Array.from({ length: maxDepth + 1 }, (_, i) => (
+          <button
+            key={i}
+            type="button"
+            className={`hop ${i <= shown ? 'hop-on' : ''} ${i === shown ? 'hop-cur' : ''}`}
+            onClick={() => seek(i)}
+            aria-label={i === 0 ? 'Change only' : `Hop ${i}: ${hitByHop[i]} service(s)`}
+            title={i === 0 ? 'The change' : `Hop ${i}: ${hitByHop[i]} service(s)`}
+          >
+            {i === 0 ? '⚡' : i}
+          </button>
+        ))}
+      </div>
+      <span className="playback-status" aria-live="polite">
+        {shown === 0 ? 'Change applied' : `Hop ${shown} of ${maxDepth}`} · <strong>{hitSoFar}</strong>/{total} hit
+      </span>
+    </div>
   )
 }
 
 export function ImpactGraph(props) {
   const { result, view, onView } = props
+  const maxDepth = result.summary.maxDepth
+  const ripple = useRipple(maxDepth, `${result.change.component_id}|${result.change.change_type}|${result.change.urgency}`)
+  const hitByHop = useMemo(() => {
+    const arr = Array(maxDepth + 1).fill(0)
+    for (const a of result.affected) arr[a.hops]++
+    return arr
+  }, [result, maxDepth])
+
   return (
     <section className="graph card" aria-label="Dependency graph">
       <div className="graph-head">
-        <div>
+        <div className="graph-title">
           <h2 className="h2">Impact map</h2>
-          <p className="muted small">Arrows show how the change travels, from provider to consumer. Click a service for its path.</p>
+          <p className="muted small">Watch the change ripple from provider to consumer. Hover a service to trace its path; click to pin it.</p>
         </div>
         <div className="seg seg-sm" role="group" aria-label="Graph view">
-          <button type="button" aria-pressed={view === 'impact'} className={`seg-btn ${view === 'impact' ? 'seg-on' : ''}`} onClick={() => onView('impact')}>
-            Impacted only
-          </button>
           <button type="button" aria-pressed={view === 'full'} className={`seg-btn ${view === 'full' ? 'seg-on' : ''}`} onClick={() => onView('full')}>
-            All 60 services
+            All 60 by domain
+          </button>
+          <button type="button" aria-pressed={view === 'impact'} className={`seg-btn ${view === 'impact' ? 'seg-on' : ''}`} onClick={() => onView('impact')}>
+            Impact tree
           </button>
         </div>
       </div>
-      <div className="graph-canvas">
+      {result.affected.length > 0 && <Playback ripple={ripple} maxDepth={maxDepth} hitByHop={hitByHop} total={result.affected.length} />}
+      <div className={`graph-canvas graph-${view}`}>
         {result.affected.length === 0 && view === 'impact' ? (
           <div className="empty">
             <div className="empty-icon" aria-hidden="true">✓</div>
@@ -191,8 +271,11 @@ export function ImpactGraph(props) {
           </div>
         ) : (
           <ReactFlowProvider>
-            <GraphInner {...props} />
+            <GraphInner {...props} hop={result.affected.length ? ripple.hop : Infinity} />
           </ReactFlowProvider>
+        )}
+        {result.affected.length === 0 && view === 'full' && (
+          <div className="graph-toast" role="status">✓ Nothing downstream breaks. No consumer uses {result.contractScope === 'ALL' ? 'any contract' : `the ${result.contractScope} contract`} of {result.root.component_id}.</div>
         )}
       </div>
       <div className="graph-legend" aria-label="Legend">
@@ -201,7 +284,9 @@ export function ImpactGraph(props) {
         <span className="legend-item"><span className="swatch swatch-degraded" />Degraded</span>
         <span className="legend-item"><span className="swatch swatch-uncertain" />Uncertain (dashed)</span>
         <span className="legend-item"><span className="swatch swatch-safe" />Not affected</span>
+        <span className="legend-hint muted">Scroll to zoom · drag to pan</span>
       </div>
     </section>
   )
 }
+

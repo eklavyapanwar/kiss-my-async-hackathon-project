@@ -24,13 +24,17 @@ export function layoutGraph(nodeIds, edges, { rankdir = 'LR', rootId } = {}) {
 }
 
 // Full map: one column per domain, so 60 services read as a tidy grid instead of a tall tree.
-export function layoutByDomain(comps, { colGap = 56, rowGap = 18 } = {}) {
+export function layoutByDomain(comps, { colGap = 64, rowGap = 16 } = {}) {
   const domains = [...new Set(comps.map((c) => c.domain))]
   const pos = new Map()
+  let rows = 0
   domains.forEach((d, col) => {
-    comps.filter((c) => c.domain === d).forEach((c, row) => {
-      pos.set(c.component_id, { x: col * (NODE_W + colGap), y: 34 + row * (NODE_H + rowGap) })
+    const inDomain = comps.filter((c) => c.domain === d)
+    rows = Math.max(rows, inDomain.length)
+    inDomain.forEach((c, row) => {
+      pos.set(c.component_id, { x: col * (NODE_W + colGap), y: 40 + row * (NODE_H + rowGap) })
     })
   })
-  return { pos, domains, colWidth: NODE_W + colGap }
+  const height = 40 + rows * (NODE_H + rowGap) + 6
+  return { pos, domains, colWidth: NODE_W + colGap, height }
 }

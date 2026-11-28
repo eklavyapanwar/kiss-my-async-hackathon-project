@@ -26,7 +26,7 @@ function changeFromParams(params) {
 function AnalysisView({ result }) {
   // Default selection: the change itself (overview + rollout plan).
   const [selectedId, setSelectedId] = useState(null)
-  const [view, setView] = useState('impact')
+  const [view, setView] = useState('full')
   const select = (id) => setSelectedId((cur) => (id === cur ? null : id))
 
   return (
