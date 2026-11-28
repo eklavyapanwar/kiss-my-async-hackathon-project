@@ -8,14 +8,13 @@ const TABS = [
 export function TopBar({ page, onNavigate, theme, onToggleTheme }) {
   return (
     <header className="topbar">
-      <a className="brand" href="#/analyze" aria-label="Before It Breaks home">
-        <svg className="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <rect x="1" y="1" width="30" height="30" rx="8" fill="var(--text)" />
-          <path d="M9 22 L14 14 L18 18 L23 9" stroke="var(--bg)" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="23" cy="9" r="2.6" fill="var(--high)" />
-        </svg>
+      <a className="brand" href="#/analyze" aria-label="WillItBreak? home">
         <span className="brand-text">
-          <strong>Before It Breaks</strong>
+          <strong className="brand-name">
+            WillItBreak
+            {/* The question mark is tipping over, its foot resting on the end of the k. */}
+            <span className="brand-q" aria-hidden="true">?</span>
+          </strong>
           <span className="brand-sub">Change impact for 60 services</span>
         </span>
       </a>

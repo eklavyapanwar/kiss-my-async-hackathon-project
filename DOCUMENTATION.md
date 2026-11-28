@@ -1,4 +1,4 @@
-# Before It Breaks (PS-04) — Simple Project Guide
+# WillItBreak? (PS-04) — Simple Project Guide
 
 > **Event:** INNOVEDAM 2026 · Problem Statement PS-04 (*"Before It Breaks"*)  
 > **One-line summary:** Like a weather forecast for software updates—before changing one part of a system, our tool shows **every connected part that could break, how badly, why, and how to fix it safely.**
@@ -94,7 +94,7 @@ The website runs the engine directly inside your browser (so it works instantly 
 ## 5. How to Explain This to Faculty (30-Second Pitch & Quick Answers)
 
 **30-Second Summary:**
-> *"Our project, **Before It Breaks**, predicts the blast radius of software changes before deployment. Using a dataset of 60 services, 107 dependencies, and 600 traffic signals, we built a pure-JavaScript graph engine that follows all 6 rules (R1–R6), handles uncertain links and circular loops safely, and gives plain-English mitigation plans. Because there was no answer key, we verified our engine against an independent brute-force path checker—achieving **36/36 (100%)** accuracy in under 1 millisecond—and wrapped it in a React 2D/3D visual simulator, batch Excel analyzer, REST API, and CLI."*
+> *"Our project, **WillItBreak?**, predicts the blast radius of software changes before deployment. Using a dataset of 60 services, 107 dependencies, and 600 traffic signals, we built a pure-JavaScript graph engine that follows all 6 rules (R1–R6), handles uncertain links and circular loops safely, and gives plain-English mitigation plans. Because there was no answer key, we verified our engine against an independent brute-force path checker—achieving **36/36 (100%)** accuracy in under 1 millisecond—and wrapped it in a React 2D/3D visual simulator, batch Excel analyzer, REST API, and CLI."*
 
 **Quick Answers to Likely Questions:**
 - **Why not a simple graph search?** Simple search only finds the *fewest jumps*, which misses stronger risky paths that take 2 steps instead of 1. Our 3-pass search finds the **highest risk path** accurately every time.
