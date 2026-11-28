@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { TopBar } from './components/TopBar.jsx'
 import { SideNav } from './components/SideNav.jsx'
 import { Bubbles } from './components/Bubbles.jsx'
@@ -7,6 +7,9 @@ import { AnalyzePage } from './pages/AnalyzePage.jsx'
 import { BatchPage } from './pages/BatchPage.jsx'
 import { BenchmarkPage } from './pages/BenchmarkPage.jsx'
 import { HowPage } from './pages/HowPage.jsx'
+import { LoginPage } from './pages/LoginPage.jsx'
+import { AdminPage } from './pages/AdminPage.jsx'
+import { useAuth, canOpen } from './lib/auth.jsx'
 import { useHashRoute } from './lib/useHashRoute.js'
 import './App.css'
 
@@ -27,6 +30,9 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = useCallback(() => setMenuOpen(false), [])
   const [recent, setRecent] = useState(readRecent)
+  const { user, mode, record } = useAuth()
+  const recordRef = useRef(record)
+  recordRef.current = record
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -41,11 +47,14 @@ function App() {
     window.scrollTo(0, 0)
   }, [route.page])
 
-  const page = ['analyze', 'batch', 'benchmark', 'how'].includes(route.page) ? route.page : 'analyze'
+  const page = ['analyze', 'batch', 'benchmark', 'how', 'admin'].includes(route.page) ? route.page : 'analyze'
   const paramKey = page === 'analyze' ? JSON.stringify(route.params) : ''
   useEffect(() => {
-    if (paramKey && paramKey !== '{}') setRecent(pushRecent(JSON.parse(paramKey)))
-  }, [paramKey])
+    if (!user || !paramKey || paramKey === '{}') return
+    const params = JSON.parse(paramKey)
+    setRecent(pushRecent(params))
+    recordRef.current('analysis.view', params.change ?? `${params.c} · ${params.t} · ${params.u}`)
+  }, [paramKey, user])
 
   const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
   const startTour = () => {
@@ -61,6 +70,17 @@ function App() {
     if (page === 'analyze') window.dispatchEvent(new CustomEvent('bib:find', { detail }))
     if (!detail.handled) navigate('analyze', { c: item.id, t: 'Unavailable', u: 'Planned' })
   }
+
+  // Nobody sees the app until they sign in.
+  if (!user) {
+    return (
+      <div className="app app-login">
+        <Bubbles />
+        {mode === null && !user ? <div className="login-splash" aria-busy="true" /> : <LoginPage />}
+      </div>
+    )
+  }
+  const allowed = canOpen(user, page)
 
   return (
     <div className={`app ${menuOpen ? 'menu-open' : ''}`}>
@@ -78,10 +98,21 @@ function App() {
         onNavigate={(p, params) => navigate(p, params)}
         onTour={startTour}
       />
-      {page === 'analyze' && <AnalyzePage params={route.params} navigate={navigate} />}
-      {page === 'batch' && <BatchPage navigate={navigate} />}
-      {page === 'benchmark' && <BenchmarkPage navigate={navigate} />}
-      {page === 'how' && <HowPage />}
+      {!allowed && (
+        <main className="page">
+          <section className="card no-access">
+            <div className="no-access-icon" aria-hidden="true">🔒</div>
+            <h1 className="h1">Admins only</h1>
+            <p className="muted">Your role ({user.role}) can analyse changes but not open this page. Ask an admin for access.</p>
+            <button type="button" className="btn btn-primary" onClick={() => navigate('analyze')}>Back to Analyze</button>
+          </section>
+        </main>
+      )}
+      {allowed && page === 'analyze' && <AnalyzePage params={route.params} navigate={navigate} />}
+      {allowed && page === 'batch' && <BatchPage navigate={navigate} />}
+      {allowed && page === 'benchmark' && <BenchmarkPage navigate={navigate} />}
+      {allowed && page === 'how' && <HowPage />}
+      {allowed && page === 'admin' && <AdminPage />}
       <footer className="footer">
         INNOVEDAM 2026 · WillItBreak? (PS-04 "Before It Breaks") · Simulated risk exposure on fictional data, not a real outage prediction.
       </footer>

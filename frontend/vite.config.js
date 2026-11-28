@@ -16,5 +16,7 @@ export default defineConfig({
   },
   server: {
     fs: { allow: ['..'] },
+    // When the backend runs (cd backend && npm start), sign-in uses its real, server-side auth.
+    proxy: { '/api': { target: process.env.API_URL ?? 'http://localhost:4000', changeOrigin: true } },
   },
 })

@@ -3,6 +3,7 @@
 // On phones it is a drawer that slides in.
 import { useEffect, useMemo, useRef } from 'react'
 import { model, analyzeChange, componentById, changeById, DRAMATIC, dataset } from '../lib/engine.js'
+import { useAuth, canOpen, ROLES } from '../lib/auth.jsx'
 
 export const NAV = [
   {
@@ -40,6 +41,12 @@ export const NAV = [
       </>
     ),
   },
+  {
+    id: 'admin',
+    label: 'Admin',
+    hint: 'Users, roles, audit log',
+    icon: <path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6l-7-3Zm-2.5 9 1.8 1.8L15 10" />,
+  },
 ]
 
 const Icon = ({ children }) => <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">{children}</svg>
@@ -65,7 +72,9 @@ function recentLabel(e) {
 export function SideNav({ page, params, open, recent, theme, onToggleTheme, onOpen, onClose, onNavigate, onTour }) {
   const ref = useRef(null)
   const hoverTimer = useRef(null)
-  const active = Math.max(0, NAV.findIndex((n) => n.id === page))
+  const { user, logout, mode } = useAuth()
+  const items = NAV.filter((n) => canOpen(user, n.id))
+  const active = Math.max(0, items.findIndex((n) => n.id === page))
   const scenarios = useScenarios()
   const stats = useMemo(() => ({ services: dataset.components.length, deps: dataset.dependencies.length, changes: dataset.changes.length }), [])
   const canHover = typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (min-width: 761px)').matches
@@ -102,7 +111,7 @@ export function SideNav({ page, params, open, recent, theme, onToggleTheme, onOp
           <div className="nav-track" style={{ '--active': active }}>
             <span className="nav-indicator" aria-hidden="true" />
             <ul className="nav-list">
-              {NAV.map((n) => (
+              {items.map((n) => (
                 <li key={n.id} style={{ '--i': i++ }}>
                   <button
                     type="button"
@@ -179,6 +188,13 @@ export function SideNav({ page, params, open, recent, theme, onToggleTheme, onOp
             <button type="button" className="nav-chip" onClick={onToggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>
               <Icon>{theme === 'dark' ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></> : <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />}</Icon>
               <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+            </button>
+          </div>
+          <div className="nav-user">
+            <span className="avatar">{(user.name || user.username).slice(0, 2).toUpperCase()}</span>
+            <span className="nav-user-text"><b>{user.name}</b><span>{ROLES[user.role]}{mode === 'demo' ? ' · demo mode' : ''}</span></span>
+            <button type="button" className="nav-signout" onClick={logout} title="Sign out" aria-label="Sign out">
+              <Icon><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" /></Icon>
             </button>
           </div>
           <div className="nav-meta"><span>INNOVEDAM 2026</span><span>PS-04 · Before It Breaks</span></div>

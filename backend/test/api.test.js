@@ -3,21 +3,27 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { readFileSync } from 'node:fs';
 import { createApp } from '../src/server.js';
+import { createAuth } from '../src/auth.js';
 
 let server;
 let base;
+let token;
 before(async () => {
   const data = JSON.parse(readFileSync(new URL('../../data/ps04.json', import.meta.url)));
-  server = http.createServer(createApp(data));
+  server = http.createServer(createApp(data, { auth: createAuth({ secret: 'test-secret' }) }));
   await new Promise((r) => server.listen(0, r));
   base = `http://localhost:${server.address().port}`;
+  const res = await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'admin', password: 'Admin@2026' }) });
+  token = (await res.json()).token;
 });
 after(() => server.close());
 
-const post = (p, body) => fetch(base + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const authed = (init = {}) => ({ ...init, headers: { ...(init.headers ?? {}), Authorization: `Bearer ${token}` } });
+const get = (p) => fetch(base + p, authed());
+const post = (p, body) => fetch(base + p, authed({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }));
 
 test('GET /api/impact/:changeId analyses a practice change', async () => {
-  const res = await fetch(`${base}/api/impact/CH009`);
+  const res = await get('/api/impact/CH009');
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.equal(body.change.component_id, 'S006');
@@ -43,13 +49,13 @@ test('POST /api/impact/batch keeps order and reports bad rows', async () => {
 });
 
 test('bad input returns 4xx, not a crash', async () => {
-  assert.equal((await fetch(`${base}/api/impact/CH999`)).status, 404);
+  assert.equal((await get('/api/impact/CH999')).status, 404);
   assert.equal((await post('/api/impact', { component_id: 'S001' })).status, 400);
   assert.equal((await post('/api/impact', { component_id: 'S001', change_type: 'Gibberish' })).status, 400);
 });
 
 test('GET /api/benchmark reports the pass rate', async () => {
-  const body = await (await fetch(`${base}/api/benchmark`)).json();
+  const body = await (await get('/api/benchmark')).json();
   assert.equal(body.changes, 36);
   assert.equal(body.passed, 36);
 });
