@@ -1,5 +1,6 @@
 import { RiskBadge, ConfidenceMeter } from './RiskBadge.jsx'
-import { RolloutChecklist } from './RolloutChecklist.jsx'
+import { OverviewTabs } from './Insights.jsx'
+import { businessImpact, testsFor, isUnconfirmed } from '../lib/insights.js'
 import { componentById, model } from '../lib/engine.js'
 
 function PathView({ item }) {
@@ -16,6 +17,7 @@ function PathView({ item }) {
                 <span className="path-edge-text">
                   <code>{edge.edge_id}</code> {edge.contract_type} · {edge.strength ?? 'Unknown'}/{edge.evidence ?? '?'}
                   {edge.edge_id === item.weakestLink && <span className="tag">weakest link</span>}
+                  {isUnconfirmed(edge) && <span className="tag tag-warn">unconfirmed</span>}
                 </span>
               </div>
             )}
@@ -26,6 +28,16 @@ function PathView({ item }) {
         )
       })}
     </ol>
+  )
+}
+
+function BusinessCallout({ item }) {
+  const b = businessImpact(item)
+  return (
+    <div className={`biz biz-${item.risk.toLowerCase()}`}>
+      <span className="biz-label">Business impact{b.tier0 && <span className="biz-t0">Tier 0</span>}</span>
+      <span className="biz-text"><strong>{b.what} {b.verb}</strong> → {b.effect}</span>
+    </div>
   )
 }
 
@@ -52,9 +64,7 @@ export function DetailPanel({ result, selectedId, onSelect }) {
           <h2 className="h2">{r.component_id} · {r.name}</h2>
           <p className="muted small">{r.domain} · {r.type} · {r.criticality} · {r.owner} · {r.version}</p>
         </div>
-        <Section title="Rollout checklist">
-          <RolloutChecklist result={result} onSelect={onSelect} />
-        </Section>
+        <OverviewTabs result={result} onSelect={onSelect} />
         {result.affected.length > 0 && (
           <Section title="Most exposed">
             <ul className="mini-list">
@@ -62,7 +72,10 @@ export function DetailPanel({ result, selectedId, onSelect }) {
                 <li key={a.component_id}>
                   <button type="button" className="mini-row" onClick={() => onSelect(a.component_id)}>
                     <RiskBadge risk={a.risk} size="sm" />
+                    <span className="mini-main">
                     <span><code>{a.component_id}</code> {a.name}</span>
+                    <span className="mini-biz">{businessImpact(a).effect}</span>
+                  </span>
                     <span className="muted small">{a.criticality}</span>
                   </button>
                 </li>
@@ -110,6 +123,8 @@ export function DetailPanel({ result, selectedId, onSelect }) {
         <p className="muted small">{item.domain} · {item.type} · {item.criticality} · owned by {item.owner}</p>
       </div>
 
+      <BusinessCallout item={item} />
+
       <Section title="Confidence">
         <ConfidenceMeter value={item.confidence} label={item.confidenceLabel} />
         {item.telemetryNotes.length > 0 && (
@@ -130,6 +145,12 @@ export function DetailPanel({ result, selectedId, onSelect }) {
       <Section title="Mitigation">
         <ul className="mitigations">
           {item.mitigations.map((m) => <li key={m}>{m}</li>)}
+        </ul>
+      </Section>
+
+      <Section title="What to test">
+        <ul className="tests">
+          {testsFor(item).map((t) => <li key={t}>{t}</li>)}
         </ul>
       </Section>
 
