@@ -1,15 +1,28 @@
-import { memo, useEffect, useMemo, useState } from 'react'
+import { lazy, memo, Suspense, useEffect, useMemo, useState } from 'react'
 import { ReactFlow, Background, BackgroundVariant, Controls, MiniMap, Handle, Position, MarkerType, useReactFlow, ReactFlowProvider } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { model, components, tierShort } from '../lib/engine.js'
-import { layoutGraph, layoutByDomain, NODE_W } from '../lib/layout.js'
+import { layoutGraph, layoutByDomain, NODE_W, NODE_H } from '../lib/layout.js'
 import { useRipple } from '../lib/useRipple.js'
+
+// three.js is large; only load it when someone opens the 3D view.
+const ImpactGraph3D = lazy(() => import('./ImpactGraph3D.jsx'))
 
 const RISK_VAR = { High: 'var(--high)', Degraded: 'var(--degraded)', Uncertain: 'var(--uncertain)' }
 const DOMAIN_ICON = { Identity: '🔐', Commerce: '🛒', Fulfillment: '📦', Billing: '💳', Analytics: '📊', Platform: '🧱' }
 
+const SIDES = [['l', Position.Left], ['r', Position.Right], ['t', Position.Top], ['b', Position.Bottom]]
+
+// Pick the sides that face each other, so edges in the grid do not loop around nodes.
+function sidesFor(sp, tp) {
+  const dx = tp.x - sp.x
+  const dy = tp.y - sp.y
+  if (Math.abs(dx) < 10) return dy > 0 ? ['b', 't'] : ['t', 'b']
+  return dx > 0 ? ['r', 'l'] : ['l', 'r']
+}
+
 const ServiceNode = memo(function ServiceNode({ data }) {
-  const { comp, risk, isRoot, relation, state, focus } = data
+  const { comp, risk, isRoot, relation, state } = data
   // state: root | lit | fresh (lit this hop) | pending (will be hit later) | safe
   const lit = state === 'lit' || state === 'fresh'
   const cls = [
@@ -18,14 +31,11 @@ const ServiceNode = memo(function ServiceNode({ data }) {
     state === 'fresh' ? 'svc-fresh' : '',
     state === 'pending' ? 'svc-pending' : '',
     state === 'safe' ? 'svc-dim' : '',
-    focus === 'self' ? 'svc-selected' : '',
-    focus === 'path' ? 'svc-onpath' : '',
-    focus === 'faded' ? 'svc-faded' : '',
   ].join(' ')
   return (
     <div className={cls}>
       {isRoot && <span className="svc-pulse" aria-hidden="true" />}
-      <Handle type="target" position={Position.Left} className="svc-handle" isConnectable={false} />
+      {SIDES.map(([id, pos]) => <Handle key={`t-${id}`} id={`t-${id}`} type="target" position={pos} className="svc-handle" isConnectable={false} />)}
       <div className="svc-top">
         <span className="svc-id">{comp.component_id}</span>
         <span className={`svc-tier tier-${tierShort(comp.criticality).toLowerCase()}`}>{tierShort(comp.criticality)}</span>
@@ -34,7 +44,7 @@ const ServiceNode = memo(function ServiceNode({ data }) {
       <div className="svc-meta">
         {isRoot ? '⚡ Changed service' : lit ? `${risk} · ${relation}` : state === 'pending' ? 'Waiting…' : comp.type}
       </div>
-      <Handle type="source" position={Position.Right} className="svc-handle" isConnectable={false} />
+      {SIDES.map(([id, pos]) => <Handle key={`s-${id}`} id={`s-${id}`} type="source" position={pos} className="svc-handle" isConnectable={false} />)}
     </div>
   )
 })
@@ -82,8 +92,10 @@ function GraphInner({ result, view, selectedId, onSelect, hop }) {
         blocked: e.provider_id === rootId && scope !== 'ALL' && e.contract_type !== scope,
       }))
     if (view === 'full') {
+      // 107 crossing edges in a grid read as noise; show only the edges that carry this change.
+      const carried = new Set(result.affected.flatMap((a) => a.edges.map((e) => e.edge_id)))
       const { pos, domains, colWidth, height } = layoutByDomain(components)
-      return { ids, edges: rawEdges, pos, lanes: domains.map((d, i) => ({ d, x: i * colWidth, height })) }
+      return { ids, edges: rawEdges.filter((e) => carried.has(e.id)), pos, lanes: domains.map((d, i) => ({ d, x: i * colWidth, height })) }
     }
     const edges = rawEdges.filter((e) => !e.blocked)
     return { ids, edges, pos: layoutGraph(ids, edges, { rootId }), lanes: [] }
@@ -108,6 +120,8 @@ function GraphInner({ result, view, selectedId, onSelect, hop }) {
         type: 'lane',
         position: { x: l.x - 8, y: -6 },
         data: { label: l.d, hit: laneHits[l.d] ?? 0, height: l.height },
+        width: NODE_W + 16,
+        height: l.height,
         draggable: false,
         selectable: false,
         zIndex: -1,
@@ -116,17 +130,32 @@ function GraphInner({ result, view, selectedId, onSelect, hop }) {
         const a = affectedById.get(id)
         const at = reachedAt(id)
         const state = id === rootId ? 'root' : !a ? 'safe' : at > hop ? 'pending' : at === hop ? 'fresh' : 'lit'
-        const focus = !focused ? null : id === focusId ? 'self' : focusNodes.has(id) ? 'path' : 'faded'
         return {
           id,
           type: 'svc',
           position: structure.pos.get(id),
-          data: { comp: model.components.get(id), risk: a?.risk ?? null, relation: a?.relation, isRoot: id === rootId, state, focus },
+          // Fixed size: React Flow then never hides nodes to re-measure them (that caused hover flicker).
+          width: NODE_W,
+          height: NODE_H,
+          data: { comp: model.components.get(id), risk: a?.risk ?? null, relation: a?.relation, isRoot: id === rootId, state },
           draggable: false,
         }
       }),
     ]
-  }, [structure, affectedById, rootId, hop, focused, focusId, focusNodes]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [structure, affectedById, rootId, hop]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Hover/selection highlighting is pure CSS keyed on node ids, so hovering never rebuilds nodes.
+  const focusCss = useMemo(() => {
+    if (!focused) return ''
+    const sel = (ids) => ids.map((id) => `.react-flow__node[data-id="${id}"] .svc`).join(',')
+    const onPath = [...focusNodes].filter((id) => id !== focusId)
+    return [
+      `.graph-canvas .react-flow__node-svc .svc { opacity: 0.25; }`,
+      `${sel([focusId, ...onPath])} { opacity: 1; }`,
+      `${sel([focusId])} { box-shadow: 0 0 0 3px var(--accent), var(--shadow-md); }`,
+      onPath.length ? `${sel(onPath)} { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 50%, transparent); }` : '',
+    ].join('\n')
+  }, [focused, focusId, focusNodes])
 
   const edges = useMemo(() => structure.edges.map((e) => {
     const onFocus = focusEdges.has(e.id)
@@ -136,13 +165,17 @@ function GraphInner({ result, view, selectedId, onSelect, hop }) {
     const lit = onPath && tgtAt <= hop && srcAt <= hop
     const travelling = lit && tgtAt === hop
     const color = lit || onFocus ? RISK_VAR[e.dep.risk] : 'var(--edge-muted)'
-    let opacity = view === 'full' ? 0.18 : 0.5
-    if (lit) opacity = 1
+    let opacity = view === 'full' ? 0 : 0.5
+    if (lit) opacity = 0.9
     if (focused && !onFocus) opacity = Math.min(opacity, 0.12)
+    const [sh, th] = sidesFor(structure.pos.get(e.source), structure.pos.get(e.target))
     return {
       id: e.id,
       source: e.source,
       target: e.target,
+      sourceHandle: `s-${sh}`,
+      targetHandle: `t-${th}`,
+      type: view === 'full' ? 'simplebezier' : 'default',
       animated: onFocus || travelling,
       style: {
         stroke: color,
@@ -158,6 +191,8 @@ function GraphInner({ result, view, selectedId, onSelect, hop }) {
   }), [structure, focusEdges, pathEdges, focused, view, hop]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
+    <>
+    {focusCss && <style>{focusCss}</style>}
     <ReactFlow
       nodes={nodes}
       edges={edges}
@@ -173,7 +208,6 @@ function GraphInner({ result, view, selectedId, onSelect, hop }) {
       fitViewOptions={{ padding: 0.08 }}
       minZoom={0.15}
       maxZoom={1.75}
-      proOptions={{ hideAttribution: true }}
     >
       <FitOnChange fitKey={`${result.change.component_id}|${result.change.change_type}|${view}`} />
       <Background variant={BackgroundVariant.Dots} gap={20} size={1.4} color="var(--border-strong)" />
@@ -185,6 +219,7 @@ function GraphInner({ result, view, selectedId, onSelect, hop }) {
         maskColor="rgba(120,130,150,0.12)"
       />}
     </ReactFlow>
+    </>
   )
 }
 
@@ -255,11 +290,24 @@ export function ImpactGraph(props) {
           <button type="button" aria-pressed={view === 'impact'} className={`seg-btn ${view === 'impact' ? 'seg-on' : ''}`} onClick={() => onView('impact')}>
             Impact tree
           </button>
+          <button type="button" aria-pressed={view === '3d'} className={`seg-btn seg-3d ${view === '3d' ? 'seg-on' : ''}`} onClick={() => onView('3d')}>
+            3D
+          </button>
         </div>
       </div>
       {result.affected.length > 0 && <Playback ripple={ripple} maxDepth={maxDepth} hitByHop={hitByHop} total={result.affected.length} />}
       <div className={`graph-canvas graph-${view}`}>
-        {result.affected.length === 0 && view === 'impact' ? (
+        {view === '3d' ? (
+          <Suspense fallback={<div className="graph3d graph3d-loading">Loading 3D view…</div>}>
+            <ImpactGraph3D
+              result={result}
+              hop={result.affected.length ? ripple.hop : Infinity}
+              selectedId={props.selectedId}
+              onSelect={props.onSelect}
+              theme={document.documentElement.dataset.theme}
+            />
+          </Suspense>
+        ) : result.affected.length === 0 && view === 'impact' ? (
           <div className="empty">
             <div className="empty-icon" aria-hidden="true">✓</div>
             <h3>Nothing downstream breaks</h3>
@@ -274,7 +322,7 @@ export function ImpactGraph(props) {
             <GraphInner {...props} hop={result.affected.length ? ripple.hop : Infinity} />
           </ReactFlowProvider>
         )}
-        {result.affected.length === 0 && view === 'full' && (
+        {result.affected.length === 0 && view !== 'impact' && (
           <div className="graph-toast" role="status">✓ Nothing downstream breaks. No consumer uses {result.contractScope === 'ALL' ? 'any contract' : `the ${result.contractScope} contract`} of {result.root.component_id}.</div>
         )}
       </div>
