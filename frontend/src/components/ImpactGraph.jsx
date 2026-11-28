@@ -1,9 +1,12 @@
-import { memo, useEffect, useMemo, useState } from 'react'
+import { lazy, memo, Suspense, useEffect, useMemo, useState } from 'react'
 import { ReactFlow, Background, BackgroundVariant, Controls, MiniMap, Handle, Position, MarkerType, useReactFlow, ReactFlowProvider } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { model, components, tierShort } from '../lib/engine.js'
 import { layoutGraph, layoutByDomain, NODE_W, NODE_H } from '../lib/layout.js'
 import { useRipple } from '../lib/useRipple.js'
+
+// three.js is large; only load it when someone opens the 3D view.
+const ImpactGraph3D = lazy(() => import('./ImpactGraph3D.jsx'))
 
 const RISK_VAR = { High: 'var(--high)', Degraded: 'var(--degraded)', Uncertain: 'var(--uncertain)' }
 const DOMAIN_ICON = { Identity: '🔐', Commerce: '🛒', Fulfillment: '📦', Billing: '💳', Analytics: '📊', Platform: '🧱' }
@@ -205,7 +208,6 @@ function GraphInner({ result, view, selectedId, onSelect, hop }) {
       fitViewOptions={{ padding: 0.08 }}
       minZoom={0.15}
       maxZoom={1.75}
-      proOptions={{ hideAttribution: true }}
     >
       <FitOnChange fitKey={`${result.change.component_id}|${result.change.change_type}|${view}`} />
       <Background variant={BackgroundVariant.Dots} gap={20} size={1.4} color="var(--border-strong)" />
@@ -288,11 +290,24 @@ export function ImpactGraph(props) {
           <button type="button" aria-pressed={view === 'impact'} className={`seg-btn ${view === 'impact' ? 'seg-on' : ''}`} onClick={() => onView('impact')}>
             Impact tree
           </button>
+          <button type="button" aria-pressed={view === '3d'} className={`seg-btn seg-3d ${view === '3d' ? 'seg-on' : ''}`} onClick={() => onView('3d')}>
+            3D
+          </button>
         </div>
       </div>
       {result.affected.length > 0 && <Playback ripple={ripple} maxDepth={maxDepth} hitByHop={hitByHop} total={result.affected.length} />}
       <div className={`graph-canvas graph-${view}`}>
-        {result.affected.length === 0 && view === 'impact' ? (
+        {view === '3d' ? (
+          <Suspense fallback={<div className="graph3d graph3d-loading">Loading 3D view…</div>}>
+            <ImpactGraph3D
+              result={result}
+              hop={result.affected.length ? ripple.hop : Infinity}
+              selectedId={props.selectedId}
+              onSelect={props.onSelect}
+              theme={document.documentElement.dataset.theme}
+            />
+          </Suspense>
+        ) : result.affected.length === 0 && view === 'impact' ? (
           <div className="empty">
             <div className="empty-icon" aria-hidden="true">✓</div>
             <h3>Nothing downstream breaks</h3>
@@ -307,7 +322,7 @@ export function ImpactGraph(props) {
             <GraphInner {...props} hop={result.affected.length ? ripple.hop : Infinity} />
           </ReactFlowProvider>
         )}
-        {result.affected.length === 0 && view === 'full' && (
+        {result.affected.length === 0 && view !== 'impact' && (
           <div className="graph-toast" role="status">✓ Nothing downstream breaks. No consumer uses {result.contractScope === 'ALL' ? 'any contract' : `the ${result.contractScope} contract`} of {result.root.component_id}.</div>
         )}
       </div>

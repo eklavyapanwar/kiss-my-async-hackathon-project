@@ -692,3 +692,15 @@ textarea { resize: vertical; font-size: 12.5px; line-height: 1.6; }
 .path-step { animation: rise 0.35s ease-out both; }
 .mini-row .badge, .table .badge { transition: transform 0.15s; }
 .table tbody tr:hover .badge { transform: scale(1.05); }
+
+/* ---------- 3D view ---------- */
+.graph3d { position: absolute; inset: 0; background: #0f1424; overflow: hidden; }
+.graph3d-loading { display: grid; place-items: center; color: #a9b4cc; font-weight: 600; }
+.graph3d-hint {
+  position: absolute; left: 12px; bottom: 12px;
+  font-size: 12px; color: #a9b4cc; background: rgba(15, 20, 36, 0.7);
+  padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.1); pointer-events: none;
+}
+.g3-tip { font: 12px/1.45 var(--font-sans); background: rgba(15, 20, 36, 0.92); color: #e7ecf3; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); }
+.seg-3d { font-weight: 700; }
+.seg-3d:not(.seg-on) { background: linear-gradient(135deg, color-mix(in srgb, var(--high) 18%, transparent), color-mix(in srgb, var(--accent) 18%, transparent)); color: var(--text); }
