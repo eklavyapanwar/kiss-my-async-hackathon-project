@@ -1,5 +1,6 @@
 const TABS = [
   ['analyze', 'Analyze'],
+  ['batch', 'Batch run'],
   ['benchmark', 'Benchmark'],
   ['how', 'How it works'],
 ]
