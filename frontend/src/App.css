@@ -352,7 +352,7 @@ textarea { resize: vertical; font-size: 12.5px; line-height: 1.6; }
   gap: 1px;
   transition: opacity 0.2s, box-shadow 0.15s, transform 0.15s;
 }
-.svc:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.svc:hover { box-shadow: var(--shadow-md); }
 .svc-top { display: flex; align-items: center; justify-content: space-between; }
 .svc-id { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
 .svc-tier { font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: 4px; background: var(--surface-3); color: var(--text-2); }
