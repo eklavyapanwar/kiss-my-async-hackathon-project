@@ -59,10 +59,14 @@ export function DetailPanel({ result, selectedId, onSelect }) {
     const r = result.root
     return (
       <aside className="panel card" aria-label="Change details">
-        <div className="panel-head">
-          <span className="eyebrow">Changed service</span>
-          <h2 className="h2">{r.component_id} · {r.name}</h2>
-          <p className="muted small">{r.domain} · {r.type} · {r.criticality} · {r.owner} · {r.version}</p>
+        <div className="panel-head panel-head-root">
+          <span className="eyebrow panel-eyebrow"><span className="panel-pulse" aria-hidden="true" />Changed service</span>
+          <h2 className="h2 panel-title"><code className="panel-id">{r.component_id}</code> {r.name}</h2>
+          <ul className="meta-chips" aria-label="Service facts">
+            {[['domain', r.domain], ['type', r.type], ['tier', r.criticality], ['team', r.owner], ['version', r.version]]
+              .filter(([, v]) => v)
+              .map(([k, v]) => <li key={k} className={`meta-chip meta-${k}`}>{v}</li>)}
+          </ul>
         </div>
         <OverviewTabs result={result} onSelect={onSelect} />
         {result.affected.length > 0 && (

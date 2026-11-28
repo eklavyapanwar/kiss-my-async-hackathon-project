@@ -1583,3 +1583,174 @@ textarea { resize: vertical; font-size: 12.5px; line-height: 1.6; }
 @media (prefers-reduced-motion: reduce) {
   .drawer, .modal, .portal-body, .portal-toast { animation: none; }
 }
+
+/* ---------- Side panel polish (changed-service overview) ---------- */
+.panel { --teal: #0f9f8f; --sky: #0b8bd1; }
+:root[data-theme='dark'] .panel { --teal: #2dd4bf; --sky: #38bdf8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .panel { --teal: #2dd4bf; --sky: #38bdf8; } }
+
+/* Header: soft accent glow, id badge, fact chips */
+.panel-head-root {
+  position: relative; margin: -16px -18px 0; padding: 16px 18px 14px; gap: 8px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 60%),
+    radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--uncertain) 12%, transparent) 0%, transparent 55%);
+}
+.panel-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); }
+.panel-pulse {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--accent); position: relative;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent);
+  animation: panel-pulse 2s ease-out infinite;
+}
+@keyframes panel-pulse { 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.panel-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.panel-id {
+  font: 700 0.78em var(--font-mono); padding: 2px 8px; border-radius: 7px;
+  color: var(--accent); background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.meta-chips { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.meta-chip {
+  --c: var(--text-3);
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; color: var(--text-2);
+  background: color-mix(in srgb, var(--c) 12%, var(--surface-2));
+  border: 1px solid color-mix(in srgb, var(--c) 28%, transparent);
+}
+.meta-chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.meta-domain { --c: var(--accent); }
+.meta-type { --c: var(--teal); }
+.meta-tier { --c: var(--high); color: var(--high-text); }
+.meta-team { --c: var(--degraded); }
+.meta-version { --c: var(--uncertain); font-family: var(--font-mono); }
+
+/* Tabs: sliding-pill look with a coloured underline on the active tab */
+.panel-tabs { padding: 4px; border-radius: 10px; }
+.panel-tabs .seg-btn { position: relative; padding: 7px 10px; border-radius: 7px; font-weight: 600; transition: color 0.2s, background 0.2s; }
+.panel-tabs .seg-on { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 4px 12px -6px color-mix(in srgb, var(--accent) 60%, transparent); }
+.panel-tabs .seg-on::after {
+  content: ''; position: absolute; left: 30%; right: 30%; bottom: 2px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--uncertain));
+  animation: grow 0.25s ease-out both;
+}
+.tab-count {
+  display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px;
+  border-radius: 999px; font-size: 11px; font-weight: 700; vertical-align: 1px;
+  color: var(--uncertain-text); background: var(--uncertain-soft);
+  border: 1px solid color-mix(in srgb, var(--uncertain) 40%, transparent);
+}
+
+/* Progress bar: gradient fill with a moving sheen, turns green when complete */
+.checklist .checklist-bar { height: 8px; background: color-mix(in srgb, var(--surface-3) 80%, transparent); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15); }
+.checklist .checklist-bar span {
+  position: relative; border-radius: inherit; min-width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--teal), var(--safe));
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+.checklist .checklist-bar span::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: translateX(-100%); animation: bar-sheen 2.2s ease-in-out infinite;
+}
+@keyframes bar-sheen { to { transform: translateX(100%); } }
+.checklist-bar-full span { background: var(--safe) !important; box-shadow: 0 0 12px color-mix(in srgb, var(--safe) 70%, transparent); }
+.checklist-count b { color: var(--text); font-weight: 700; }
+
+/* Step cards: accent per step, icon tile, hover lift */
+.step-tone {
+  --tone: var(--accent);
+  position: relative; overflow: hidden;
+  border-radius: 10px; padding: 10px 12px 10px 14px;
+  border-color: color-mix(in srgb, var(--tone) 22%, var(--border));
+  background: linear-gradient(100deg, color-mix(in srgb, var(--tone) 9%, var(--surface)) 0%, var(--surface) 55%);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.25s ease;
+  animation: rise 0.3s ease-out both;
+}
+.step-tone:nth-child(2) { animation-delay: 40ms; }
+.step-tone:nth-child(3) { animation-delay: 80ms; }
+.step-tone:nth-child(4) { animation-delay: 120ms; }
+.step-tone:nth-child(n+5) { animation-delay: 160ms; }
+.step-tone::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: linear-gradient(180deg, var(--tone), color-mix(in srgb, var(--tone) 40%, transparent));
+}
+.step-tone:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--tone) 50%, var(--border));
+  box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--tone) 70%, transparent);
+}
+.step-tone .step-icon {
+  width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 15px;
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
+  transition: transform 0.2s ease;
+}
+.step-tone:hover .step-icon { transform: scale(1.08) rotate(-4deg); }
+.step-tone .step-main ~ .step-ids, .step-tone .step-main ~ .step-note { margin-left: 40px; }
+.checklist .step-tone .step-main ~ .step-ids, .checklist .step-tone .step-main ~ .step-note { margin-left: 68px; }
+.step-tone .id-chip {
+  border-color: color-mix(in srgb, var(--tone) 30%, var(--border));
+  background: color-mix(in srgb, var(--tone) 10%, var(--surface-2));
+  color: color-mix(in srgb, var(--tone) 55%, var(--text));
+  transition: transform 0.15s, background 0.15s;
+}
+.step-tone .id-chip:hover { border-color: var(--tone); background: color-mix(in srgb, var(--tone) 22%, var(--surface-2)); color: var(--text); transform: translateY(-1px); }
+.step-tone .link-btn { font-weight: 600; color: color-mix(in srgb, var(--tone) 70%, var(--accent)); }
+.step-tone .step-teams li { padding: 3px 0; border-bottom: 1px dashed var(--border); }
+.step-tone .step-teams li:last-child { border-bottom: 0; }
+
+/* Tone per step kind (checklist, tests and hidden risks) */
+.step-freeze, .step-stage, .step-contract { --tone: var(--accent); }
+.step-notify, .step-chaos { --tone: var(--degraded); }
+.step-high, .step-smoke { --tone: var(--high); }
+.step-compat, .step-fallback, .step-e2e { --tone: var(--teal); }
+.step-unsure, .step-canary, .step-hidden { --tone: var(--uncertain); }
+.step-cycles, .step-loop { --tone: var(--sky); }
+.step-ship, .step-none { --tone: var(--safe); }
+
+/* Custom checkbox with a check that pops in */
+.step-check {
+  appearance: none; -webkit-appearance: none; margin: 0; cursor: pointer;
+  width: 18px !important; height: 18px !important; border-radius: 6px; flex: none; position: relative;
+  border: 1.5px solid color-mix(in srgb, var(--tone) 60%, var(--border-strong));
+  background: color-mix(in srgb, var(--tone) 6%, var(--surface));
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.step-check:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 18%, transparent); }
+.step-check:checked { background: var(--safe); border-color: var(--safe); animation: check-pop 0.28s ease-out; }
+.step-check:checked::after {
+  content: ''; position: absolute; left: 5px; top: 1.5px; width: 5px; height: 10px;
+  border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+@keyframes check-pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+.step-tone.step-done {
+  --tone: var(--safe);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--safe) 12%, var(--surface)) 0%, color-mix(in srgb, var(--safe) 4%, var(--surface)) 100%);
+}
+.step-tone.step-done .step-title { text-decoration-color: color-mix(in srgb, var(--safe) 70%, transparent); text-decoration-thickness: 2px; }
+.step-tone.step-done .step-icon { filter: grayscale(0.6); opacity: 0.7; }
+
+/* "Show more steps" as a soft dashed pill */
+.checklist-more {
+  align-self: stretch; padding: 8px 10px; border-radius: 10px; font-weight: 600; text-align: center;
+  border: 1px dashed color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  transition: background 0.2s, border-color 0.2s;
+}
+.checklist-more:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); }
+
+/* Light mode: frosted, tinted cards (no pure white) */
+:root[data-theme='light'] .step-tone {
+  background: linear-gradient(100deg, color-mix(in srgb, var(--tone) 10%, var(--surface)) 0%, color-mix(in srgb, var(--surface) 80%, transparent) 60%);
+  box-shadow: 0 1px 2px rgba(40, 62, 110, 0.05);
+}
+:root[data-theme='light'] .step-tone:hover { box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--tone) 80%, transparent); }
+:root[data-theme='light'] .checklist .checklist-bar { box-shadow: inset 0 1px 2px rgba(40, 62, 110, 0.12); }
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-pulse, .checklist .checklist-bar span::after, .step-tone, .step-check:checked { animation: none; }
+  .step-tone:hover, .step-tone .id-chip:hover { transform: none; }
+}
